@@ -19,6 +19,7 @@ export function latestResultsEdition<T extends Edition>(entries: T[]): T | undef
 
 export function tournamentWinners(groups: TournamentResults) {
   return groups.flatMap(group => {
+    if (group.rankingConfirmed === false) return [];
     const categories = group.pairs.filter(pair => pair.category?.position === 1)
       .map(pair => ({ label: pair.category!.label, pair, groupId: group.id }));
     // Category ranks are authoritative where provided; never infer them from totals.

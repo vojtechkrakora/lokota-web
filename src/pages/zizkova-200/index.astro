@@ -36,9 +36,9 @@ const actions = [
         </header>
         {latest ? <>
           {latest.data.results.map(group => <section class="tournament-preview-group" aria-labelledby={`prehled-${group.id}`}>
-            <h3 id={`prehled-${group.id}`}>{group.label} · první tři místa</h3>
+            <h3 id={`prehled-${group.id}`}>{group.label} · {group.rankingConfirmed === false ? 'první tři záznamy zdroje' : 'první tři místa'}</h3>
             <ol class="tournament-preview-list" role="list">{group.pairs.filter(pair => pair.position <= 3).map(pair => <li class="tournament-preview-row">
-              <span class="tournament-preview-rank" aria-label={`${pair.position}. místo`}>{pair.position}.</span>
+              <span class="tournament-preview-rank" aria-label={`${pair.position}. ${group.rankingConfirmed === false ? 'záznam ve zdroji' : 'místo'}`}>{pair.position}.</span>
               <div>{pair.players.map(player => <p class="tournament-preview-player">{player.name}<span>{player.club}</span></p>)}</div>
               <p class="tournament-preview-total"><strong>{pair.total}</strong><small>kuželek za dvojici</small></p>
             </li>)}</ol>

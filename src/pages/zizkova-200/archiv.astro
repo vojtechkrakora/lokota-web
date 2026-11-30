@@ -17,14 +17,14 @@ const past = tournaments.filter(entry => entry.data.archived && entry.data.resul
         const results = hasTournamentResults(entry);
         return <li><a class="tournament-archive-card" href={`/zizkova-200/${entry.data.year}/`}>
           <strong class="tournament-archive-year">{entry.data.year}</strong>
-          <div><p class="eyebrow">{entry.data.year === current?.data.year ? 'Aktuální ročník' : 'Historický ročník'}</p><h2>{entry.data.name}</h2><p class="small">{pairs > 0 ? `${pairs} dvojic · ${pairs * 2} hráčských startů` : results ? 'Zveřejněné výsledky' : 'Výsledky zatím nejsou zveřejněny'}</p><span class="tournament-archive-action">{results ? 'Výsledky a hledání hráčů' : 'Informace a propozice'}</span></div>
+          <div><p class="eyebrow">{entry.data.year === current?.data.year ? 'Aktuální ročník' : 'Historický ročník'}</p><h2>{entry.data.name}</h2><p class="small">{pairs > 0 ? `${pairs} dvojic · ${pairs * 2} hráčských startů` : results ? 'Zveřejněné výsledky' : entry.data.archived ? 'Podklady k ověření výsledků' : 'Výsledky zatím nejsou zveřejněny'}</p><span class="tournament-archive-action">{results ? 'Výsledky a hledání hráčů' : entry.data.archived ? 'Podklady a informace' : 'Informace a propozice'}</span></div>
           <span aria-hidden="true">→</span>
         </a></li>;
       })}</ul> : <div class="empty-state"><h2>Archiv zatím čeká na podklady</h2><p>Starší ročníky zde mohou být postupně doplněny.</p></div>}
     </section>
     {past.length > 0 && <aside class="tournament-sidebar" aria-label="Vítězné dvojice minulých ročníků">
       <section class="tournament-panel"><p class="eyebrow">Zapsali se do historie</p><h2>Vítězné dvojice</h2>
-        <ul class="tournament-history-winners">{past.flatMap(entry => entry.data.results.flatMap(group => group.pairs.filter(pair => pair.position === 1).map(pair => <li>
+        <ul class="tournament-history-winners">{past.flatMap(entry => entry.data.results.filter(group => group.rankingConfirmed !== false).flatMap(group => group.pairs.filter(pair => pair.position === 1).map(pair => <li>
           <a href={`/zizkova-200/${entry.data.year}/#vysledky-${entry.data.year}-${group.id}`}>{entry.data.year} · {group.label} <span aria-hidden="true">↗</span></a>
           {pair.players.map(player => <p>{player.name}</p>)}
           <p class="small">{pair.total} kuželek za dvojici</p>

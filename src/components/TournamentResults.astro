@@ -24,10 +24,11 @@ const prefix = `vysledky-${year}`;
   <p class="empty-state" data-search-empty hidden>Tomuto hledání neodpovídá žádná dvojice. Zkuste kratší jméno nebo zvolte „Zobrazit vše“.</p>
   {groups.map(group => <section class="tournament-result-group" data-result-group aria-labelledby={`${prefix}-${group.id}`}>
     <h4 id={`${prefix}-${group.id}`}>{group.label} <span class="small">Dvojic: {group.pairs.length}</span></h4>
+    {group.rankingConfirmed === false && <p class="notice">Konečné umístění není potvrzené. Čísla označují záznamy původního sešitu; nepředstavují ověřené pořadí ani vítěze.</p>}
     <ol class="tournament-pairs" role="list">
       {group.pairs.map(pair => <li class="tournament-pair" data-result-pair data-player-search={JSON.stringify(pair.players.map(p => `${p.name} ${p.club}`))}>
         <header class="tournament-pair-heading">
-          <p class="tournament-position"><strong>{pair.position}.</strong> místo{pair.category && <span>{pair.category.label} · {pair.category.position}. v kategorii</span>}</p>
+          <p class="tournament-position"><strong>{pair.position}.</strong> {group.rankingConfirmed === false ? 'záznam ve zdroji' : 'místo'}{pair.category && <span>{pair.category.label} · {pair.category.position}. v kategorii</span>}</p>
           <p class="tournament-pair-total"><span>Dvojice celkem</span><strong>{pair.total}</strong></p>
         </header>
         <div class="tournament-players">
@@ -40,6 +41,7 @@ const prefix = `vysledky-${year}`;
         </div>
         <dl class="tournament-pair-figures"><div><dt>Plné dvojice</dt><dd>{pair.full}</dd></div><div><dt>Dorážka dvojice</dt><dd>{pair.spares}</dd></div><div><dt>Chyby dvojice</dt><dd>{pair.errors}</dd></div></dl>
         {pair.note && <p class="tournament-result-note">Poznámka ke zdroji: {pair.note}</p>}
+        {pair.sourceArithmeticNote && <p class="tournament-result-note">Nesrovnalost v původní listině: {pair.sourceArithmeticNote}</p>}
       </li>)}
     </ol>
   </section>)}

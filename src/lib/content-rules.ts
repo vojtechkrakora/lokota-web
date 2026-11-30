@@ -14,7 +14,7 @@ export function contentSchemas<T extends z.ZodType>(image: T, today = pragueCloc
     tournaments: z.object({ year: z.number().int().min(1900).max(9999), name: text.default('Žižkova 200'), description: text,
       startDate: calendarDate.optional(), endDate: calendarDate.optional(), isCurrent: z.boolean().default(false), archived: z.boolean().default(false), draft: z.boolean().default(false), qualifiesForMcr: z.boolean().optional(),
       results: tournamentResults.default([]),
-      gallery: z.array(picture).default([]), downloads: z.array(z.object({ label: text, path: z.string().regex(/^\/downloads\/[a-zA-Z0-9_/-]+\.(pdf|csv)$/) }).strict()).default([]),
+      gallery: z.array(picture).default([]), downloads: z.array(z.object({ label: text, path: z.string().regex(/^\/downloads\/(?:[a-zA-Z0-9_/-]|%20)+\.(pdf|csv|xls|xlsx)$/) }).strict()).default([]),
     }).strict().refine(d => !d.endDate || !!d.startDate && d.startDate <= d.endDate, { message: 'Date range requires startDate <= endDate', path: ['endDate'] })
       .refine(d => !d.archived || !d.isCurrent, { message: 'An archived edition cannot be current', path: ['isCurrent'] }),
     club: z.object({ page: z.enum(['klub', 'historie', 'kontakt', 'herna']), title: text, summary: text, gallery: z.array(picture).default([]) }).strict(),

@@ -48,3 +48,12 @@ test('origin policy handles local, PR previews and temporary Pages production wi
   for (const value of ['http://example.cz', 'https://localhost', 'https://example.cz/path', 'https://user:secret@example.cz']) assert.throws(() => publishingContext({ SITE_ORIGIN: value }));
   assert.throws(() => publishingContext({ CF_PAGES: '1' }));
 });
+
+test('spreadsheet download URLs allow encoded spaces but reject escaping and executable types', () => {
+  for (const path of ['/downloads/Turnaj%2012-2004.xls', '/downloads/Turnaj_12-2024.xlsx']) {
+    assert.equal(schemas.tournaments.safeParse({ year: 2004, description: 'Archive', downloads: [{ label: 'Original', path }] }).success, true);
+  }
+  for (const path of ['/downloads/%2e%2e/secret.xls', '/downloads/a.exe', '/downloads/a.xls?file=secret', '/downloads/a%2Fb.xls']) {
+    assert.equal(schemas.tournaments.safeParse({ year: 2004, description: 'Archive', downloads: [{ label: 'Original', path }] }).success, false);
+  }
+});

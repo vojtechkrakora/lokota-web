@@ -29,7 +29,7 @@ export function validateContent(contentRoot = resolve(root, 'src/content'), publ
         const data = schemas[collection].parse(parsed.frontmatter);
         if (!parsed.content.trim()) throw new Error('Markdown body is required');
         for (const picture of [...('cover' in data && data.cover ? [data.cover] : []), ...data.gallery]) localReference(dirname(file), picture.src, resolve(root, 'src'));
-        if ('downloads' in data) for (const download of data.downloads) localReference(publicRoot, download.path.slice(1), resolve(publicRoot, 'downloads'), 25 * 1024 * 1024);
+        if ('downloads' in data) for (const download of data.downloads) localReference(publicRoot, decodeURIComponent(download.path.slice(1)), resolve(publicRoot, 'downloads'), 25 * 1024 * 1024);
         // Validate draft attachments as well; drafts do not make public/ private.
         if (collection === 'news') records.news.push({ data: schemas.news.parse(parsed.frontmatter), body: parsed.content });
         if (collection === 'tournaments') records.tournaments.push({ data: schemas.tournaments.parse(parsed.frontmatter), body: parsed.content });

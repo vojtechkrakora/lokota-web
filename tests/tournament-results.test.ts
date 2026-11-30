@@ -78,6 +78,7 @@ test('winner panels use official category or group first places and preserve tie
   assert.deepEqual(tournamentWinners([{ ...valid, pairs: [first, tied, { ...first, position: 2 }] }]).map(winner => winner.pair), [first, tied]);
   assert.equal(tournamentWinners([...results(2025), valid]).length, 4);
   assert.deepEqual(tournamentWinners([]), []);
+  assert.deepEqual(tournamentWinners([{ ...valid, rankingConfirmed: false }]), []);
 });
 
 test('supplied archive retains every start, category and documented source discrepancy', () => {
@@ -102,4 +103,39 @@ test('supplied archive retains every start, category and documented source discr
   for (const e of editions.filter(e => [2021, 2023, 2025].includes(e.data.year))) {
     assert.equal(e.data.archived, true); assert.equal(e.data.qualifiesForMcr, undefined);
   }
+});
+
+test('original arithmetic discrepancies require a separate explicit source explanation', () => {
+  const inconsistent = { ...pair, players: [{ ...pair.players[0], full: 601 }, pair.players[1]] };
+  assert.equal(tournamentResults.safeParse([{ ...group, pairs: [inconsistent] }]).success, false);
+  assert.equal(tournamentResults.safeParse([{ ...group, pairs: [{ ...inconsistent, note: 'Ordinary annotation.' }] }]).success, false);
+  assert.equal(tournamentResults.safeParse([{ ...group, pairs: [{ ...inconsistent, sourceArithmeticNote: ' ' }] }]).success, false);
+  const documented = { ...inconsistent, sourceArithmeticNote: 'Original source prints 601 + 300 = 900; pair aggregates retained as printed.' };
+  assert.equal(tournamentResults.parse([{ ...group, pairs: [documented] }])[0]!.pairs[0]!.players[0].full, 601);
+  assert.equal(tournamentResults.safeParse([{ ...group, pairs: [{ ...documented, total: -1 }] }]).success, false);
+});
+
+test('spreadsheet archive keeps checked editions, incomplete entries and source conflicts distinct', () => {
+  const editions = validateContent().tournaments;
+  const expected = [[2004,39],[2005,53],[2006,55],[2007,59],[2008,52],[2009,65],[2010,82],[2011,94],[2012,78],[2013,100],[2014,91],[2015,70],[2016,76],[2017,64],[2018,62],[2019,57],[2024,75]];
+  for (const [year,count] of expected) {
+    const entry = editions.find(e => e.data.year === year)!;
+    assert.equal(entry.data.archived, true);
+    assert.equal(entry.data.results.flatMap(g => g.pairs).length, count);
+    assert.ok(entry.data.downloads.some(d => /\.xlsx?$/.test(d.path)));
+    assert.ok(entry.data.results.every(g => g.pairs.every(p => p.players.every(pl => pl.name !== 'nikdo'))));
+  }
+  const pending = editions.find(e => e.data.year === 2022)!;
+  assert.equal(pending.data.results.length, 0);
+  assert.equal(hasTournamentResults(pending), false);
+  assert.equal(currentEdition(editions)?.data.year, 2026);
+  assert.equal(latestResultsEdition(editions)?.data.year, 2025);
+  const partial = editions.find(e => e.data.year === 2008)!;
+  assert.match(partial.body, /Bervida Luboš/);
+  assert.equal(partial.data.results[0]!.rankingConfirmed, false);
+  assert.deepEqual(tournamentWinners(partial.data.results), []);
+  assert.equal(partial.data.results.flatMap(g => g.pairs).some(p => p.players.some(pl => pl.name === 'Bervida Luboš')), false);
+  assert.match(editions.find(e => e.data.year === 2011)!.body, /95\. \| Krčmová Iva/);
+  const sourceErrors = editions.flatMap(e => e.data.results.flatMap(g => g.pairs)).filter(p => p.sourceArithmeticNote);
+  assert.equal(sourceErrors.length, 5);
 });
