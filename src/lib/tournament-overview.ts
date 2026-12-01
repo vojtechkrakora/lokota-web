@@ -17,13 +17,14 @@ export function latestResultsEdition<T extends Edition>(entries: T[]): T | undef
     .sort((a, b) => b.data.year - a.data.year)[0];
 }
 
-export function tournamentWinners(groups: TournamentResults) {
+export function tournamentWinners(groups: TournamentResults, includeOverall = false) {
   return groups.flatMap(group => {
     if (group.rankingConfirmed === false) return [];
     const categories = group.pairs.filter(pair => pair.category?.position === 1)
       .map(pair => ({ label: pair.category!.label, pair, groupId: group.id }));
-    // Category ranks are authoritative where provided; never infer them from totals.
-    return categories.length ? categories : group.pairs.filter(pair => pair.position === 1)
+    const overall = group.pairs.filter(pair => pair.position === 1)
       .map(pair => ({ label: group.label, pair, groupId: group.id }));
+    // Both awards may belong to one pair; neither is inferred from pin totals.
+    return includeOverall ? [...overall, ...categories] : categories.length ? categories : overall;
   });
 }

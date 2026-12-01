@@ -139,3 +139,21 @@ test('spreadsheet archive keeps checked editions, incomplete entries and source 
   const sourceErrors = editions.flatMap(e => e.data.results.flatMap(g => g.pairs)).filter(p => p.sourceArithmeticNote);
   assert.equal(sourceErrors.length, 5);
 });
+
+test('complete honours include overall and category awards independently without inferring missing winners', () => {
+  const editions = validateContent().tournaments;
+  const results = (year: number) => editions.find(e => e.data.year === year)!.data.results;
+  const awards = tournamentWinners(results(2025), true);
+  assert.deepEqual(awards.map(w => [w.label, w.pair.total]), [
+    ['Celkové pořadí dvojic', 2095], ['Muži', 2095], ['Smíšené', 2031], ['Ženy', 1845],
+  ]);
+  assert.equal(awards[0]!.pair, awards[1]!.pair, 'Same pair retains both distinct source awards');
+  assert.deepEqual(tournamentWinners(results(2023), true).map(w => w.label), ['Muži', 'Ženy', 'Smíšené']);
+  for (const year of [2008, 2022, 2026]) assert.deepEqual(tournamentWinners(results(year), true), []);
+  const tied = tournamentResults.parse([{ ...group, pairs: [
+    { ...pair, category: { label: 'Muži', position: 1 } },
+    { ...pair, category: { label: 'Muži', position: 1 }, note: 'Shared source first place.' },
+    { ...pair, position: 2, total: 1760, category: { label: 'Muži', position: 2 } },
+  ] }]);
+  assert.equal(tournamentWinners(tied, true).length, 4, 'Retain both shared overall and category first places');
+});

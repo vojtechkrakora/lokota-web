@@ -1,0 +1,57 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { tournamentWinners } from '../lib/tournament-overview.ts';
+interface Props { editions: CollectionEntry<'tournaments'>[]; }
+const years = Astro.props.editions.filter(entry => entry.data.archived)
+  .toSorted((a, b) => b.data.year - a.data.year)
+  .map(entry => ({ entry, winners: tournamentWinners(entry.data.results, true) }));
+const awards = years.reduce((sum, year) => sum + year.winners.length, 0);
+---
+<section id="vitezove" class="history-honours" aria-labelledby="vitezove-heading">
+  <header class="tournament-section-heading">
+    <div><p class="eyebrow">Žižkova 200 · síň vítězů</p><h2 id="vitezove-heading">Všichni vítězové na jednom místě.</h2></div>
+    <p class="small">{awards} ocenění · {years.length} archivních ročníků</p>
+  </header>
+  <p class="history-intro">Celkové prvenství i vítězové kategorií podle původních listin. Jedna dvojice může získat obě ocenění. U neověřených ročníků najdete vysvětlení.</p>
+  {years.length ? <div class="history-years">{years.map(({ entry, winners }) => <section class="history-year" aria-labelledby={`vitezove-${entry.data.year}`}>
+    <h3 id={`vitezove-${entry.data.year}`}><a href={`/zizkova-200/${entry.data.year}/`}>{entry.data.year}<span class="small">Ročník ↗</span></a></h3>
+    {winners.length > 0 ? <ul role="list" class="history-awards">{winners.map(({ label, pair, groupId }) => <li class="history-award">
+      <p class="history-label">{label}</p>
+      <div class="history-pair">{pair.players.map(player => <p><strong>{player.name}</strong><span>{player.club}</span></p>)}</div>
+      <a class="history-score" href={`/zizkova-200/${entry.data.year}/#vysledky-${entry.data.year}-${groupId}`} aria-label={`${entry.data.year}, ${label}: ${pair.players.map(player => player.name).join(' a ')}, ${pair.total} kuželek, výsledky`}><strong>{pair.total}</strong><span>kuželek ↗</span></a>
+    </li>)}</ul> : <p class="history-pending">{entry.data.results.some(group => group.rankingConfirmed === false) ? 'Konečné pořadí není ověřené; vítěze nelze spolehlivě určit.' : 'Ověřené výsledky tohoto ročníku zatím nejsou k dispozici.'} <a href={`/zizkova-200/${entry.data.year}/`}>Podklady a vysvětlení ↗</a></p>}
+  </section>)}</div> : <p class="empty-state">Přehled vítězů čeká na doložené výsledky.</p>}
+</section>
+<style>
+  .history-honours { scroll-margin-top: var(--s6); margin-bottom: var(--s12); }
+  .history-honours .eyebrow { color: var(--accent); }
+  .history-intro { max-width: 75ch; margin-bottom: var(--s6); color: var(--muted); }
+  .history-years { border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+  .history-year { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--s6); padding: var(--s4) var(--s6); }
+  .history-year + .history-year { border-top: 1px solid var(--line); }
+  .history-year h3 { font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+  .history-year h3 a { display: inline-flex; flex-direction: column; min-height: 44px; color: var(--navy); text-decoration: none; }
+  .history-year h3 a:hover { text-decoration: underline; }
+  .history-year h3 span { margin-top: var(--s1); font-size: .75rem; color: var(--muted); font-weight: 500; }
+  .history-awards { min-width: 0; list-style: none; padding: 0; margin: 0; }
+  .history-award { display: grid; grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) 5rem; gap: var(--s4); align-items: center; padding-block: var(--s3); }
+  .history-award + .history-award { border-top: 1px solid var(--line); }
+  .history-label { color: #725523; font-size: .875rem; font-weight: 750; overflow-wrap: anywhere; }
+  .history-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
+  .history-pair p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .history-pair strong { display: block; color: var(--navy); font-size: .9375rem; }
+  .history-pair span { display: block; margin-top: var(--s1); font-size: .75rem; color: var(--muted); }
+  .history-score { display: flex; flex-direction: column; justify-content: center; min-height: 44px; color: var(--accent); text-align: right; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .history-score strong { font-size: 1.375rem; }
+  .history-score span { font-size: .75rem; }
+  .history-score:hover { text-decoration: underline; }
+  .history-pending { align-self: center; color: var(--muted); font-size: .875rem; }
+  .history-pending a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 56rem) {
+    .history-year { grid-template-columns: minmax(0, 1fr); gap: var(--s2); padding: var(--s4); }
+    .history-year h3 a { flex-direction: row; align-items: baseline; gap: var(--s3); }
+    .history-award { grid-template-columns: minmax(0, 1fr) 5rem; gap: var(--s2) var(--s4); }
+    .history-label { grid-column: 1 / -1; }
+  }
+  @media (max-width: 35rem) { .history-pair { grid-template-columns: minmax(0, 1fr); gap: var(--s2); } }
+</style>

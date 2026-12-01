@@ -323,3 +323,9 @@ Owner-requested homepage simplification, 2026-11-16 (FR-01/FR-09; NFR-01/NFR-02;
 
 
 T-50 publication authorization, 2026-11-30: the owner explicitly requested “commit, push a nasadit” for the reviewed spreadsheet archive. Publish this specific refinement through the existing GitHub/Cloudflare Pages workflow, retaining source-conflict explanations. Git publication, successful CI/Pages and actual public verification remain separate recorded milestones; no domain/infrastructure change.
+
+
+Owner-requested complete winners overview, 2026-12-01 (T-51; FR-07/FR-09; NFR-01–NFR-04): show every source-confirmed overall and category first place together in the primary full-width archive content, before edition cards. All winners must be expanded and readable on one page, including phones and without JavaScript; provide a direct visible link from tournament navigation/landing. Include source year, exact award/category, both players, recorded pair total and link to original edition results. Preserve printed ties and explicitly identify missing/unverified rankings (2008/2022), without inferring winners or an overall winner from separate category groups. Local refinement authorized; publication and final appearance acceptance remain separate from the prior T-50 release.
+
+
+T-51 publication authorization, 2026-12-01: owner explicitly requested “commit, push a nasazeni” for the reviewed complete winners overview. This authorizes its Git publication and deployment through the existing GitHub/Cloudflare Pages workflow; record CI/Pages and public verification separately. No domain/infrastructure change.

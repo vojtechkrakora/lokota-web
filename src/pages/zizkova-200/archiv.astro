@@ -1,15 +1,16 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import TournamentHeader from '../../components/TournamentHeader.astro';
+import TournamentHistoryWinners from '../../components/TournamentHistoryWinners.astro';
 import { publicContent } from '../../lib/content.ts';
 import { hasTournamentResults } from '../../lib/tournament-overview.ts';
 import '../../styles/tournament.css';
 const { tournaments, current } = await publicContent();
-const past = tournaments.filter(entry => entry.data.archived && entry.data.results.length > 0);
 ---
 <Layout title="Archiv Žižkovy 200" description="Ročníky turnaje dvojic Žižkova 200 v Táboře. Kompletní výsledky, vítězné dvojice a hledání hráčů nebo oddílů.">
   <TournamentHeader editions={tournaments} currentYear={current?.data.year} archive />
-  <div class="tournament-layout">
+  <TournamentHistoryWinners editions={tournaments} />
+  <div>
     <section class="tournament-main" aria-labelledby="archiv-heading">
       <header class="tournament-section-heading"><div><p class="eyebrow">Od letoška do historie</p><h2 id="archiv-heading">Vyberte si ročník.</h2></div></header>
       {tournaments.length ? <ul class="tournament-archive-list">{tournaments.map(entry => {
@@ -22,14 +23,6 @@ const past = tournaments.filter(entry => entry.data.archived && entry.data.resul
         </a></li>;
       })}</ul> : <div class="empty-state"><h2>Archiv zatím čeká na podklady</h2><p>Starší ročníky zde mohou být postupně doplněny.</p></div>}
     </section>
-    {past.length > 0 && <aside class="tournament-sidebar" aria-label="Vítězné dvojice minulých ročníků">
-      <section class="tournament-panel"><p class="eyebrow">Zapsali se do historie</p><h2>Vítězné dvojice</h2>
-        <ul class="tournament-history-winners">{past.flatMap(entry => entry.data.results.filter(group => group.rankingConfirmed !== false).flatMap(group => group.pairs.filter(pair => pair.position === 1).map(pair => <li>
-          <a href={`/zizkova-200/${entry.data.year}/#vysledky-${entry.data.year}-${group.id}`}>{entry.data.year} · {group.label} <span aria-hidden="true">↗</span></a>
-          {pair.players.map(player => <p>{player.name}</p>)}
-          <p class="small">{pair.total} kuželek za dvojici</p>
-        </li>)))}</ul>
-      </section>
-    </aside>}
+
   </div>
 </Layout>

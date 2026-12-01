@@ -15,10 +15,10 @@ const compact = year !== undefined || archive;
 <header class:list={['tournament-hero', { 'tournament-hero-compact': compact }]}>
   <div class="tournament-hero-copy">
     {compact ? <a href="/zizkova-200/" class="text-link">← Žižkova 200</a> : <p class="eyebrow">KK Lokomotiva Tábor · kuželkářský turnaj</p>}
-    <h1>{archive ? 'Archiv ročníků' : year !== undefined ? <>Ročník <span>{year}</span></> : <>Žižkova <span>200</span></>}</h1>
+    <h1>{archive ? 'Vítězové a archiv' : year !== undefined ? <>Ročník <span>{year}</span></> : <>Žižkova <span>200</span></>}</h1>
     <p class="tournament-hero-lead">Turnaj dvojic.<br />200 hodů sdružených na hráče.</p>
     <p class="tournament-hero-discipline">Dva hráči, jeden tým. <strong>2 × 200 hs.</strong></p>
-    {actions.length > 0 && <div class="tournament-hero-actions">{actions.map((action, index) => <a href={action.href} class:list={['button', { 'button-outline': index > 0 }]}>{action.label}<span aria-hidden="true">↓</span></a>)}</div>}
+    {actions.length > 0 && <div class="tournament-hero-actions">{actions.map((action, index) => <a href={action.href} class:list={['button', { 'button-outline': index > 0 }]}>{action.label}<span aria-hidden="true">{action.href.startsWith('#') ? '↓' : '→'}</span></a>)}</div>}
   </div>
   <figure class="tournament-hero-art">
     <Image src={artwork} alt="Ilustrace Žižkovy 200: Jan Žižka, panorama Tábora, kuželky a červená koule s nápisem turnaje a znakem klubu." width={1536} height={768} widths={[480, 720, 960, 1280, 1536]} sizes="(max-width: 895px) calc(100vw - 40px), 700px" format="webp" quality={85} loading="eager" fetchpriority="high" />
@@ -27,6 +27,7 @@ const compact = year !== undefined || archive;
 </header>
 <nav class="tournament-navigation" aria-label="Ročníky Žižkovy 200">
   <a class="tournament-archive-link" href="/zizkova-200/archiv/" aria-current={archive ? 'page' : undefined}>Archiv ročníků <span aria-hidden="true">↗</span></a>
+  <a class="tournament-archive-link" href="/zizkova-200/archiv/#vitezove">Všichni vítězové <span aria-hidden="true">↗</span></a>
   <div class="tournament-year-links">{editions.map(entry => <a href={`/zizkova-200/${entry.data.year}/`} aria-current={year === entry.data.year ? 'page' : undefined}>{entry.data.year}{entry.data.year === currentYear && <small>Aktuální</small>}</a>)}</div>
 </nav>
 <style>

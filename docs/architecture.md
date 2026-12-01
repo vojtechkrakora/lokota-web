@@ -385,3 +385,9 @@ Homepage introduction without artwork, 2026-11-16 (D-02/D-08; FR-01/FR-09; T-45)
 
 
 T-50 publication authorization, 2026-11-30: the owner explicitly requested “commit, push a nasadit” for the reviewed spreadsheet archive. Publish this specific refinement through the existing GitHub/Cloudflare Pages workflow, retaining source-conflict explanations. Git publication, successful CI/Pages and actual public verification remain separate recorded milestones; no domain/infrastructure change.
+
+
+Complete winners overview, 2026-12-01 (T-51; FR-07/FR-09; D-03/D-09): replace the archive sidebar winners with a primary full-width, newest-first overview at /zizkova-200/archiv/#vitezove, before preserved edition cards. Use compact semantic year sections and lists styled as aligned rows, stacking on phones; no collapsed sections, pagination, extra route, dependencies or browser JavaScript. Extend tournamentWinners with an optional includeOverall argument, defaulting to current category-first behavior for existing year/landing panels. The overview includes stored overall rank=1 and category rank=1 rows together, including ties; rankingConfirmed=false remains excluded. Missing winners have explicit source/status links. Add direct shared-navigation and landing action links, using an appropriate arrow for cross-page actions. Keep all source content, routes and current/latest selection unchanged.
+
+
+T-51 publication authorization, 2026-12-01: owner explicitly requested “commit, push a nasazeni” for the reviewed complete winners overview. This authorizes its Git publication and deployment through the existing GitHub/Cloudflare Pages workflow; record CI/Pages and public verification separately. No domain/infrastructure change.

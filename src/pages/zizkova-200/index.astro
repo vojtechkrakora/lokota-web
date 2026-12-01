@@ -9,6 +9,7 @@ import '../../styles/tournament.css';
 const { current, tournaments } = await publicContent();
 const latest = latestResultsEdition(tournaments);
 const actions = [
+  { label: 'Všichni vítězové', href: '/zizkova-200/archiv/#vitezove' },
   ...(current ? [{ label: `Aktuální ročník ${current.data.year}`, href: '#rocnik' }] : []),
   ...(latest ? [{ label: `Výsledky ${latest.data.year}`, href: '#posledni-vysledky' }] : []),
 ];
