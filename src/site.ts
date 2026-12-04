@@ -1,4 +1,5 @@
 export const site = {
+  origin: 'https://ikuzelky.cz',
   name: 'Lokomotiva Tábor', clubName: 'KK Lokomotiva Tábor', clubId: 279,
   apiBase: 'https://kuzelky.cz/api/v1/public', locale: 'cs-CZ', timeZone: 'Europe/Prague',
   clubLogoOrigin: 'https://evidence.kuzelky.cz', clubLogoPath: '/assets/clubs/',
@@ -11,7 +12,8 @@ export const navigation = [
 
 export function publishingContext(env: Record<string, string | undefined>) {
   const provider = env.CF_PAGES_URL;
-  const candidate = env.CF_PAGES_BRANCH === 'main' ? env.SITE_ORIGIN || provider : provider || env.SITE_ORIGIN;
+  const production = env.CF_PAGES === '1' && env.CF_PAGES_BRANCH === 'main';
+  const candidate = production ? site.origin : provider || env.SITE_ORIGIN;
   let origin: string | undefined;
   if (candidate) {
     const url = new URL(candidate);
@@ -21,6 +23,6 @@ export function publishingContext(env: Record<string, string | undefined>) {
     origin = url.origin;
   }
   if (env.CF_PAGES && !origin) throw new Error('Pages build requires a verified public origin.');
-  // Indexing remains off until the explicitly authorized launch phase.
-  return { origin, noindex: true };
+  // Only a live main Pages build is indexable; local and synthetic output never is.
+  return { origin, noindex: !production || env.LOKOTA_BUILD_PROVENANCE !== 'live' };
 }

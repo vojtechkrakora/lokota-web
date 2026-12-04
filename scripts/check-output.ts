@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { resolve, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { publishingContext } from '../src/site.ts';
+import { publishingContext, site } from '../src/site.ts';
+import { indexingFiles } from '../src/lib/seo.ts';
 import { validateContent } from './check-content.ts';
 import { manifestSchema } from '../src/lib/sports-refresh.ts';
 
@@ -17,7 +18,10 @@ export async function checkOutput(directory: string, provenance: 'live' | 'fixtu
     if (new Set(values).size !== values.length) throw new Error(`Duplicate HTML id: ${relative(root, file)}`);
     ids.set(file, new Set(values));
   }
-  const origin = publishingContext(process.env).origin;
+  const context = publishingContext({ ...process.env, LOKOTA_BUILD_PROVENANCE: provenance });
+  const { origin } = context;
+  const policy = indexingFiles(context);
+  if (readFileSync(resolve(root, 'robots.txt'), 'utf8') !== policy.robots || readFileSync(resolve(root, '_headers'), 'utf8') !== policy.headers) throw new Error('Generated indexing files contradict publishing context');
   const publicBase = origin ?? 'https://local-check.invalid';
   const routeFile = (path: string) => resolve(root, `.${decodeURIComponent(path.endsWith('/') ? `${path}index.html` : path)}`);
   const assertLink = (source: string, href: string) => {
@@ -34,17 +38,45 @@ export async function checkOutput(directory: string, provenance: 'live' | 'fixtu
   for (const route of ['/', '/novinky/', '/zapasy/', '/tabulky/', '/zizkova-200/', '/zizkova-200/archiv/', '/klub/', '/historie/', '/kontakt/', '/herna/', '/404.html']) {
     if (!html.has(routeFile(route))) throw new Error(`Required route missing: ${route}`);
   }
+  const content = validateContent();
   for (const [file, body] of html) {
     if (!body.includes(`data-sports-provenance="${provenance}"`)) throw new Error('Sports provenance mismatch in output');
     const favicon = body.match(/<link\b[^>]*rel="icon"[^>]*href="([^"]+)"/)?.[1];
     if (!favicon?.startsWith('/')) throw new Error(`Missing local favicon: ${relative(root, file)}`);
-    if (!body.includes('<html lang="cs"') || !/<title>[^<]+<\/title>/.test(body) || !/name="description" content="[^"]+"/.test(body) || !body.includes('name="robots" content="noindex, nofollow"')) throw new Error(`Missing Czech metadata/noindex: ${relative(root, file)}`);
+    if (!body.includes('<html lang="cs"') || !/<title>[^<]+<\/title>/.test(body) || !/name="description" content="[^"]+"/.test(body)) throw new Error(`Missing Czech metadata: ${relative(root, file)}`);
+    const route = `/${relative(root, file).replace(/index\.html$/, '')}`;
+    const is404 = route === '/404.html';
+    const robots = body.match(/name="robots" content="([^"]+)"/)?.[1];
+    if (context.noindex || is404 ? robots !== 'noindex, nofollow' : !!robots) throw new Error(`Incorrect indexing metadata: ${route}`);
     const canonical = body.match(/rel="canonical" href="([^"]+)"/)?.[1];
-    if (origin && !file.endsWith('/404.html') ? !canonical || !canonical.startsWith(`${origin}/`) : !!canonical) throw new Error('Canonical origin does not match build context');
+    if (canonical !== (origin && !is404 ? new URL(route, origin).href : undefined)) throw new Error(`Canonical does not match route/context: ${route}`);
+    const ogUrl = body.match(/property="og:url" content="([^"]+)"/)?.[1];
+    if (ogUrl !== canonical) throw new Error(`Social URL does not match canonical: ${route}`);
+    if (origin) {
+      const image = body.match(/property="og:image" content="([^"]+)"/)?.[1];
+      if (!image?.startsWith(`${origin}/_astro/`)) throw new Error(`Missing optimized social image: ${route}`);
+      assertLink(file, image);
+    }
+    const structured = [...body.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    const isArticle = /^\/novinky\/[^/]+\/$/.test(route) && route !== '/novinky/strana/' && route !== '/novinky/archiv/';
+    if (canonical && (route === '/' || isArticle)) {
+      if (structured.length !== 1) throw new Error(`Missing structured metadata: ${route}`);
+      const data = JSON.parse(structured[0]![1]!);
+      if (data['@context'] !== 'https://schema.org' || !Array.isArray(data['@graph'])) throw new Error('Invalid structured metadata');
+      const organization = data['@graph'].find((n: Record<string, unknown>) => n['@type'] === 'SportsOrganization');
+      if (organization?.name !== site.clubName || organization?.url !== `${site.origin}/`) throw new Error('Incorrect structured club identity');
+      assertLink(file, organization.logo);
+      const entry = data['@graph'].find((n: Record<string, unknown>) => n['@type'] === (isArticle ? 'NewsArticle' : 'WebSite'));
+      if (entry?.url !== canonical || (isArticle && (!entry.datePublished || !entry.headline || entry.mainEntityOfPage !== canonical))) throw new Error(`Incorrect structured page metadata: ${route}`);
+      if (isArticle) {
+        const source = content.news.find(n => route === `/novinky/${n.data.slug}/`);
+        if (!source || entry.headline !== source.data.title || entry.description !== source.data.summary || entry.datePublished !== source.data.publicationDate || entry.author?.name !== source.data.author || 'dateModified' in entry) throw new Error(`Structured article facts differ from source: ${route}`);
+        for (const image of entry.image) assertLink(file, image);
+      }
+    }
     for (const m of body.matchAll(/\b(?:href|src)="([^"]+)"/g)) assertLink(file, m[1]!);
     for (const m of body.matchAll(/\bsrcset="([^"]+)"/g)) for (const part of m[1]!.split(',')) assertLink(file, part.trim().split(/\s+/)[0]!);
   }
-  const content = validateContent();
   const manifestPath = resolve(root, 'sports-manifest.json');
   const manifestInput = JSON.parse(readFileSync(manifestPath, 'utf8'));
   if (manifestInput.provenance !== provenance) throw new Error('Runtime manifest provenance mismatch');
@@ -60,7 +92,9 @@ export async function checkOutput(directory: string, provenance: 'live' | 'fixtu
   const sitemap = readFileSync(resolve(root, 'sitemap.xml'), 'utf8');
   for (const entry of content.news.filter(e => e.data.draft)) if (sitemap.includes(`/novinky/${entry.data.slug}/`)) throw new Error('Draft in sitemap');
   for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) assertLink(resolve(root, 'index.html'), match[1]!);
-  if (!origin && /<loc>/.test(sitemap)) throw new Error('Local sitemap must not invent an origin');
+  const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]!).sort();
+  const expectedLocations = context.noindex ? [] : [...html.keys()].filter(f => !f.endsWith('/404.html')).map(f => new URL(`/${relative(root, f).replace(/index\.html$/, '')}`, origin).href).sort();
+  if (JSON.stringify(locations) !== JSON.stringify(expectedLocations)) throw new Error('Sitemap must contain exactly the indexable public routes');
   if (provenance === 'live' && [...html.values()].some(body => body.includes('TESTOVACÍ SPORTOVNÍ DATA'))) throw new Error('Fixture data in release output');
   console.log(`Output valid (${provenance}): ${html.size} HTML pages, ${files.length} files; local links, anchors, assets, metadata and drafts checked.`);
 }

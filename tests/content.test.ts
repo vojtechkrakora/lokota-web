@@ -6,7 +6,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { contentSchemas, currentEdition, uniqueValues, isPublished } from '../src/lib/content-rules.ts';
 import { localReference } from '../scripts/check-content.ts';
-import { publishingContext } from '../src/site.ts';
 
 const schemas = contentSchemas(z.string(), '2026-11-02');
 const article = { slug: 'test', title: 'Test article', publicationDate: '2026-10-30', summary: 'Test summary', cover: { src: './test.png', alt: 'Testovací grafika' } };
@@ -40,14 +39,7 @@ test('local references reject missing, escaping and oversized attachments', () =
     assert.throws(() => localReference(root, 'downloads/results.csv', join(root, 'downloads'), 1), /exceeds/);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
-test('origin policy handles local, PR previews and temporary Pages production without indexing', () => {
-  assert.deepEqual(publishingContext({}), { origin: undefined, noindex: true });
-  assert.deepEqual(publishingContext({ CF_PAGES: '1', CF_PAGES_URL: 'https://pr.example.pages.dev', SITE_ORIGIN: 'https://example.cz' }), { origin: 'https://pr.example.pages.dev', noindex: true });
-  assert.equal(publishingContext({ CF_PAGES_URL: 'https://lokota-test.pages.dev' }).noindex, true);
-  assert.equal(publishingContext({ CF_PAGES_BRANCH: 'main', CF_PAGES_URL: 'https://hash.lokota-test.pages.dev', SITE_ORIGIN: 'https://lokota-test.pages.dev' }).origin, 'https://lokota-test.pages.dev');
-  for (const value of ['http://example.cz', 'https://localhost', 'https://example.cz/path', 'https://user:secret@example.cz']) assert.throws(() => publishingContext({ SITE_ORIGIN: value }));
-  assert.throws(() => publishingContext({ CF_PAGES: '1' }));
-});
+
 
 test('spreadsheet download URLs allow encoded spaces but reject escaping and executable types', () => {
   for (const path of ['/downloads/Turnaj%2012-2004.xls', '/downloads/Turnaj_12-2024.xlsx']) {

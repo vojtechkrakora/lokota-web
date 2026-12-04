@@ -4,7 +4,8 @@ import { paginate } from '../lib/feed.ts';
 import { publishingContext } from '../site.ts';
 
 export const GET: APIRoute = async () => {
-  const { origin } = publishingContext(process.env);
+  const context = publishingContext(process.env);
+  const origin = context.noindex ? undefined : context.origin;
   const { news, tournaments, feed } = await feedContent();
   const routes = ['/', '/novinky/', '/zapasy/', '/tabulky/', '/zizkova-200/', '/zizkova-200/archiv/', '/klub/', '/historie/', '/kontakt/', '/herna/',
     ...paginate(feed).slice(1).map(p => `/novinky/strana/${p.number}/`),

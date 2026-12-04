@@ -8,14 +8,19 @@ import { readSports } from '../lib/sports-data.ts';
 import SportsRefresh from '../components/SportsRefresh.astro';
 import { sportsManifest } from '../lib/sports-manifest.ts';
 import { renderDataNote } from '../lib/sports-html.ts';
-interface Props { title: string; description: string; image?: string; noCanonical?: boolean; }
+import { structuredData, jsonLd, type ArticleMetadata } from '../lib/seo.ts';
+interface Props { title: string; description: string; image?: string; noCanonical?: boolean; article?: ArticleMetadata; }
 const { title, description, image } = Astro.props;
 const sports = readSports();
 const refreshSports = ['/', '/zapasy/', '/tabulky/', '/novinky/'].includes(Astro.url.pathname) || /^\/novinky\/strana\/\d+\/$/.test(Astro.url.pathname);
 const sportsVersion = refreshSports ? (await sportsManifest()).version : undefined;
-const context = publishingContext(process.env);
+const context = publishingContext({ ...process.env, LOKOTA_BUILD_PROVENANCE: sports.provenance });
+const noindex = context.noindex || !!Astro.props.noCanonical;
 const canonical = context.origin && !Astro.props.noCanonical ? new URL(Astro.url.pathname, context.origin).href : undefined;
 const active = (path: string) => Astro.url.pathname.startsWith(path);
+const socialLogo = await getImage({ src: clubLogo, width: 900, height: 900, format: 'png' });
+const socialImage = context.origin ? new URL(image || socialLogo.src, context.origin).href : undefined;
+const metadata = canonical && socialImage && structuredData({ canonical, title, description, image: socialImage, logo: new URL(socialLogo.src, context.origin).href, article: Astro.props.article });
 const favicon = await getImage({ src: clubLogo, width: 32, height: 32, format: 'png' });
 ---
 <!doctype html>
@@ -27,14 +32,23 @@ const favicon = await getImage({ src: clubLogo, width: 32, height: 32, format: '
     <link rel="icon" type="image/png" sizes="32x32" href={favicon.src} />
     <title>{title} | {site.clubName}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="noindex, nofollow" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:locale" content="cs_CZ" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={Astro.props.article ? 'article' : 'website'} />
+    <meta property="og:site_name" content={site.clubName} />
     <meta property="og:title" content={`${title} | ${site.clubName}`} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
-    {image && context.origin && <meta property="og:image" content={new URL(image, context.origin).href} />}
+    {socialImage && <meta property="og:image" content={socialImage} />}
+    {socialImage && <meta property="og:image:alt" content={image ? title : `Logo ${site.clubName}`} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={`${title} | ${site.clubName}`} />
+    <meta name="twitter:description" content={description} />
+    {socialImage && <meta name="twitter:image" content={socialImage} />}
+    {socialImage && <meta name="twitter:image:alt" content={image ? title : `Logo ${site.clubName}`} />}
+    {Astro.props.article && <meta property="article:published_time" content={Astro.props.article.publicationDate} />}
+    {metadata && <script type="application/ld+json" set:html={jsonLd(metadata)} />}
   </head>
   <body data-sports-provenance={sports.provenance} data-sports-version={sportsVersion} data-sports-built-at={sports.fetchedAt}>
     <a href="#obsah" class="skip-link">Přejít na obsah</a>
