@@ -60,9 +60,9 @@ The statuses below distinguish implemented functionality from final visual accep
 | T-44 | Weekly programme preview, 16–22 November, and image-generation brief | Owner-requested editorial draft; FR-02/FR-03/FR-09; D-03/D-08/D-09 | done (published; programme, supplied cover, CI/Pages and live responsive checks verified) |
 | T-45 | Remove small homepage introduction illustration | Owner-requested simplification; FR-01/FR-09; NFR-01/NFR-02; D-02/D-08 | done (published; CI/Pages and live responsive verification complete) |
 
-| T-53 | Public SEO/indexing audit after disappearance from search | Owner’s 2026-12-04 audit request; NFR-04; D-07/D-08; T-10/T-14 | done (audit only; critical launch-policy/domain defects confirmed; repairs not published) |
+| T-53 | Public SEO/indexing audit after disappearance from search | Owner’s 2026-12-04 audit request; NFR-04; D-07/D-08; T-10/T-14 | done (audit complete; production corrections published under T-54) |
 
-| T-54 | Implement T-53 production SEO repairs | Owner’s “implementuj vse”, 2026-12-04; NFR-04/FR-11; D-07/D-08 | in_progress (repository implementation verified; www/Search Console and publication pending) |
+| T-54 | Implement T-53 production SEO repairs | Owner’s “implementuj vse”, 2026-12-04; NFR-04/FR-11; D-07/D-08 | in_progress (SEO published; CI/Pages and live checks passed; www/Search Console pending) |
 
 The local application and its checks can be completed without account access, final branding, old-content imports, or domain changes. T-13 and T-14 must not be reported as complete by a successful local build.
 
@@ -969,3 +969,8 @@ A separate live-input preview build passed output checks with provider canonical
 
 
 **T-54 publication authorized, 2026-12-04:** owner requested “co muzes commitni a pushni”, authorizing Git publication of the verified SEO repair, audit, requirements/design, tests and account handoff. Publish only T-53/T-54 scope; unrelated AGENTS/print files and T-46/T-47/T-52 task records remain local. The unchanged application has the pinned-Node full build/53-test/editorial/host-policy verification above. Git success, CI/Pages and live SEO verification are recorded separately. www DNS/redirect and Search Console still require authenticated account access; Git publication does not complete them.
+
+
+**T-54 Git/Pages publication and live verification, 2026-12-04:** published the isolated 16-file SEO/audit/specification/test/handoff scope as bca644151e2f316e9513b19bf7ed2e93cb5dbb50 (fix: enable production SEO indexing on club domain), pushed main and verified exact origin/main equality. GitHub Offline checks run 47355202270 and Cloudflare Pages deployment 57f58af4-334b-46fc-9f8c-d10baecd6dff both succeeded for this commit. No AGENTS/print files or unrelated T-46/T-47/T-52 task records were included. The already verified pinned-Node 53-test/full production/editorial/host-policy checks apply to unchanged source.
+
+After brief deployment propagation (initial requests mixed old/new responses), a complete fresh public check passed **57/57** sitemap pages on https://ikuzelky.cz: HTTP 200, no HTTP/HTML noindex, exact self-canonical and og:url, required parseable home/article JSON-LD. Sitemap contains exactly 57 club-domain URLs; managed robots retains production Allow/sitemap and no general Disallow. Stable lokota-web.pages.dev and exact immutable 57f58af4.lokota-web.pages.dev return HTTP noindex for home/robots/sitemap. Missing pages return actual 404 with HTML noindex; bare-domain HTTP ends on HTTPS. Ignored .cache/seo/public-verification.json and publication-ci.log retain evidence. All 32 unrelated AGENTS/print file hashes remain unchanged. This documentation follow-up records the successful release; www DNS/301, Search Console/indexing requests and account profile cleanup remain pending authenticated account access. No Google reindexing/ranking recovery is claimed.
