@@ -13,10 +13,12 @@ export function contentSchemas<T extends z.ZodType>(image: T, today = pragueCloc
       .refine(d => d.draft || d.publicationDate <= today, { message: 'Published articles cannot have future dates', path: ['publicationDate'] }),
     tournaments: z.object({ year: z.number().int().min(1900).max(9999), name: text.default('Žižkova 200'), description: text,
       startDate: calendarDate.optional(), endDate: calendarDate.optional(), isCurrent: z.boolean().default(false), archived: z.boolean().default(false), draft: z.boolean().default(false), qualifiesForMcr: z.boolean().optional(),
+      notHeldReason: text.optional(),
       results: tournamentResults.default([]),
       gallery: z.array(picture).default([]), downloads: z.array(z.object({ label: text, path: z.string().regex(/^\/downloads\/(?:[a-zA-Z0-9_/-]|%20)+\.(pdf|csv|xls|xlsx)$/) }).strict()).default([]),
     }).strict().refine(d => !d.endDate || !!d.startDate && d.startDate <= d.endDate, { message: 'Date range requires startDate <= endDate', path: ['endDate'] })
-      .refine(d => !d.archived || !d.isCurrent, { message: 'An archived edition cannot be current', path: ['isCurrent'] }),
+      .refine(d => !d.archived || !d.isCurrent, { message: 'An archived edition cannot be current', path: ['isCurrent'] })
+      .refine(d => !d.notHeldReason || d.archived && d.results.length === 0 && !d.startDate && !d.endDate, { message: 'A non-held edition must be archived, without results or event dates', path: ['notHeldReason'] }),
     club: z.object({ page: z.enum(['klub', 'historie', 'kontakt', 'herna']), title: text, summary: text, gallery: z.array(picture).default([]) }).strict(),
   };
 }

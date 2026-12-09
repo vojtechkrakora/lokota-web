@@ -18,7 +18,7 @@ const { tournaments, current } = await publicContent();
         const results = hasTournamentResults(entry);
         return <li><a class="tournament-archive-card" href={`/zizkova-200/${entry.data.year}/`}>
           <strong class="tournament-archive-year">{entry.data.year}</strong>
-          <div><p class="eyebrow">{entry.data.year === current?.data.year ? 'Aktuální ročník' : 'Historický ročník'}</p><h2>{entry.data.name}</h2><p class="small">{pairs > 0 ? `${pairs} dvojic · ${pairs * 2} hráčských startů` : results ? 'Zveřejněné výsledky' : entry.data.archived ? 'Podklady k ověření výsledků' : 'Výsledky zatím nejsou zveřejněny'}</p><span class="tournament-archive-action">{results ? 'Výsledky a hledání hráčů' : entry.data.archived ? 'Podklady a informace' : 'Informace a propozice'}</span></div>
+          <div><p class="eyebrow">{entry.data.year === current?.data.year ? 'Aktuální ročník' : 'Historický ročník'}</p><h2>{entry.data.name}</h2><p class="small">{entry.data.notHeldReason ? `Turnaj se nekonal. ${entry.data.notHeldReason}` : pairs > 0 ? `${pairs} dvojic · ${pairs * 2} hráčských startů` : results ? 'Zveřejněné výsledky' : entry.data.archived ? 'Podklady k ověření výsledků' : 'Výsledky zatím nejsou zveřejněny'}</p><span class="tournament-archive-action">{results ? 'Výsledky a hledání hráčů' : entry.data.archived ? 'Podklady a informace' : 'Informace a propozice'}</span></div>
           <span aria-hidden="true">→</span>
         </a></li>;
       })}</ul> : <div class="empty-state"><h2>Archiv zatím čeká na podklady</h2><p>Starší ročníky zde mohou být postupně doplněny.</p></div>}

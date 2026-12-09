@@ -19,7 +19,7 @@ const awards = years.reduce((sum, year) => sum + year.winners.length, 0);
       <p class="history-label">{label}</p>
       <div class="history-pair">{pair.players.map(player => <p><strong>{player.name}</strong><span>{player.club}</span></p>)}</div>
       <a class="history-score" href={`/zizkova-200/${entry.data.year}/#vysledky-${entry.data.year}-${groupId}`} aria-label={`${entry.data.year}, ${label}: ${pair.players.map(player => player.name).join(' a ')}, ${pair.total} kuželek, výsledky`}><strong>{pair.total}</strong><span>kuželek ↗</span></a>
-    </li>)}</ul> : <p class="history-pending">{entry.data.results.some(group => group.rankingConfirmed === false) ? 'Konečné pořadí není ověřené; vítěze nelze spolehlivě určit.' : 'Ověřené výsledky tohoto ročníku zatím nejsou k dispozici.'} <a href={`/zizkova-200/${entry.data.year}/`}>Podklady a vysvětlení ↗</a></p>}
+    </li>)}</ul> : <p class="history-pending">{entry.data.notHeldReason ? `Turnaj se nekonal. ${entry.data.notHeldReason}` : entry.data.results.some(group => group.rankingConfirmed === false) ? 'Konečné pořadí není ověřené; vítěze nelze spolehlivě určit.' : 'Ověřené výsledky tohoto ročníku zatím nejsou k dispozici.'} <a href={`/zizkova-200/${entry.data.year}/`}>Podklady a vysvětlení ↗</a></p>}
   </section>)}</div> : <p class="empty-state">Přehled vítězů čeká na doložené výsledky.</p>}
 </section>
 <style>

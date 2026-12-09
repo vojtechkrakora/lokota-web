@@ -71,7 +71,7 @@ test('winner panels use official category or group first places and preserve tie
   const results = (year: number) => editions.find(entry => entry.data.year === year)!.data.results;
   assert.deepEqual(tournamentWinners(results(2025)).map(({ label, pair }) => [label, pair.total]), [['Muži', 2095], ['Smíšené', 2031], ['Ženy', 1845]]);
   assert.deepEqual(tournamentWinners(results(2023)).map(winner => winner.label), ['Muži', 'Ženy', 'Smíšené']);
-  assert.equal(tournamentWinners(results(2021))[0]!.pair.total, 2023);
+  assert.deepEqual(tournamentWinners(results(2022)).map(w => [w.label, w.pair.total]), [['Smíšené', 2023], ['Muži', 1993], ['Ženy', 1817]]);
   const valid = tournamentResults.parse([group])[0]!;
   const first = valid.pairs[0]!;
   const tied = { ...first, note: 'Shared first place in source.' };
@@ -85,14 +85,15 @@ test('supplied archive retains every start, category and documented source discr
   const editions = validateContent().tournaments;
   const results = (year: number) => editions.find(e => e.data.year === year)!.data.results;
   const pairs = (year: number) => results(year).flatMap(g => g.pairs);
-  assert.deepEqual([2021, 2023, 2025].map(y => pairs(y).length), [63, 65, 91]);
+  assert.deepEqual([2022, 2023, 2025].map(y => pairs(y).length), [63, 65, 91]);
   assert.deepEqual(results(2023).map(g => [g.label, g.pairs.length]), [['Muži', 46], ['Ženy', 3], ['Smíšené', 16]]);
   assert.deepEqual(['Muži', 'Ženy', 'Smíšené'].map(label => pairs(2025).filter(p => p.category?.label === label).length), [54, 11, 26]);
-  assert.equal(pairs(2021)[0]!.total, 2023);
+  assert.equal(pairs(2022)[0]!.total, 2023);
   assert.equal(pairs(2023)[0]!.total, 2051);
   assert.equal(pairs(2025)[0]!.total, 2095);
-  assert.equal(pairs(2021)[49]!.position, 40);
-  assert.match(pairs(2021)[49]!.note!, /49.*51/);
+  assert.equal(pairs(2022)[49]!.position, 50);
+  assert.equal(pairs(2022)[49]!.note, undefined);
+  assert.deepEqual(['Muži', 'Ženy', 'Smíšené'].map(label => pairs(2022).filter(p => p.category?.label === label).length), [47, 3, 13]);
   const conflict = pairs(2025).find(p => p.position === 83)!;
   assert.equal(conflict.players[1].errors, 20); assert.equal(conflict.errors, 38);
   assert.match(conflict.note!, /15 a 33/);
@@ -100,7 +101,7 @@ test('supplied archive retains every start, category and documented source discr
   const repeated = pairs(2025).filter(p => matchesTournamentPlayers(p.players.map(p => `${p.name} ${p.club}`), 'jaroslav hazva'));
   assert.ok(repeated.length > 1);
   assert.ok(repeated.every(p => p.players.length === 2));
-  for (const e of editions.filter(e => [2021, 2023, 2025].includes(e.data.year))) {
+  for (const e of editions.filter(e => [2022, 2023, 2025].includes(e.data.year))) {
     assert.equal(e.data.archived, true); assert.equal(e.data.qualifiesForMcr, undefined);
   }
 });
@@ -125,9 +126,10 @@ test('spreadsheet archive keeps checked editions, incomplete entries and source 
     assert.ok(entry.data.downloads.some(d => /\.xlsx?$/.test(d.path)));
     assert.ok(entry.data.results.every(g => g.pairs.every(p => p.players.every(pl => pl.name !== 'nikdo'))));
   }
-  const pending = editions.find(e => e.data.year === 2022)!;
-  assert.equal(pending.data.results.length, 0);
-  assert.equal(hasTournamentResults(pending), false);
+  const notHeld = editions.find(e => e.data.year === 2021)!;
+  assert.equal(notHeld.data.results.length, 0);
+  assert.match(notHeld.data.notHeldReason!, /covid/i);
+  assert.equal(hasTournamentResults(notHeld), false);
   assert.equal(currentEdition(editions)?.data.year, 2026);
   assert.equal(latestResultsEdition(editions)?.data.year, 2025);
   const partial = editions.find(e => e.data.year === 2008)!;
@@ -149,11 +151,41 @@ test('complete honours include overall and category awards independently without
   ]);
   assert.equal(awards[0]!.pair, awards[1]!.pair, 'Same pair retains both distinct source awards');
   assert.deepEqual(tournamentWinners(results(2023), true).map(w => w.label), ['Muži', 'Ženy', 'Smíšené']);
-  for (const year of [2008, 2022, 2026]) assert.deepEqual(tournamentWinners(results(year), true), []);
+  for (const year of [2008, 2021, 2026]) assert.deepEqual(tournamentWinners(results(year), true), []);
   const tied = tournamentResults.parse([{ ...group, pairs: [
     { ...pair, category: { label: 'Muži', position: 1 } },
     { ...pair, category: { label: 'Muži', position: 1 }, note: 'Shared source first place.' },
     { ...pair, position: 2, total: 1760, category: { label: 'Muži', position: 2 } },
   ] }]);
   assert.equal(tournamentWinners(tied, true).length, 4, 'Retain both shared overall and category first places');
+});
+
+
+test('non-held editions require a reason and cannot advertise results or event dates', () => {
+  const schema = contentSchemas(z.string()).tournaments;
+  const notHeld = { year: 2021, description: 'Turnaj se nekonal.', archived: true, notHeldReason: 'Kvůli covidu.' };
+  assert.equal(schema.safeParse(notHeld).success, true);
+  for (const change of [
+    { notHeldReason: ' ' }, { archived: false }, { isCurrent: true },
+    { startDate: '2021-12-01' }, { startDate: '2021-12-01', endDate: '2021-12-20' },
+    { results: [group] },
+  ]) assert.equal(schema.safeParse({ ...notHeld, ...change }).success, false, JSON.stringify(change));
+});
+
+test('confirmed 2022 categories keep all three women pairs without duplicating starts in 2021', () => {
+  const editions = validateContent().tournaments;
+  const corrected = editions.find(e => e.data.year === 2022)!;
+  const women = corrected.data.results.flatMap(g => g.pairs).filter(p => p.category?.label === 'Ženy');
+  assert.deepEqual(women.map(p => [p.position, p.category!.position, p.players.map(pl => pl.name), p.total]), [
+    [23, 1, ['Somolíková Emilie', 'Václavková Eva'], 1817],
+    [53, 2, ['Kroupová Gabriela', 'Kroupová Nikola'], 1634],
+    [60, 3, ['Šimková Jitka', 'Frdlíková Jaroslava'], 1526],
+  ]);
+  assert.ok(corrected.data.downloads.some(d => d.path === '/downloads/Zapis-zizkovka-2022_v2.xlsx'));
+  assert.equal(corrected.data.startDate, undefined, 'Stale spreadsheet dates do not define event dates');
+  const notHeld = editions.find(e => e.data.year === 2021)!;
+  assert.deepEqual(tournamentWinners(notHeld.data.results, true), []);
+  assert.equal(notHeld.data.results.length, 0);
+  assert.match(notHeld.body, /2022/);
+  assert.equal(tournamentWinners(corrected.data.results, true).length, 4);
 });
