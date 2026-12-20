@@ -6,6 +6,7 @@ import { matchesTournamentPlayers, normalizeTournamentSearch } from '../src/lib/
 import { contentSchemas, currentEdition } from '../src/lib/content-rules.ts';
 import { validateContent } from '../scripts/check-content.ts';
 import { hasTournamentResults, latestResultsEdition, tournamentWinners } from '../src/lib/tournament-overview.ts';
+import { televisionStandings } from '../src/lib/tournament-tv.ts';
 
 const pair = {
   position: 1,
@@ -16,6 +17,24 @@ const pair = {
   full: 1180, spares: 580, errors: 13, total: 1760,
 };
 const group = { id: 'celkove', label: 'Testovací pořadí', pairs: [pair] };
+test('TV selects stored category ranks, retaining ties and non-qualifying pairs', () => {
+  const rows = [9, 8, 2, 1, 3, 8].map((position, index) => ({
+    ...pair, position: index + 10, category: { label: 'Smíšené', position },
+    qualificationPosition: index === 0 ? 1 : undefined,
+  }));
+  const input = tournamentResults.parse([{ ...group, pairs: rows }, {
+    ...group, id: 'unconfirmed', rankingConfirmed: false,
+    pairs: [{ ...pair, category: { label: 'Muži', position: 1 } }],
+  }]);
+  const before = structuredClone(input);
+  const result = televisionStandings(input);
+  assert.deepEqual(result.map(c => [c.label, c.count]), [['Muži', 0], ['Ženy', 0], ['Smíšené', 6]]);
+  assert.deepEqual(result[2]!.pairs.map(p => p.category!.position), [1, 2, 3, 8, 8]);
+  assert.equal(result[2]!.pairs[3], input[0]!.pairs[1]);
+  assert.deepEqual(input, before);
+  assert.ok(televisionStandings([]).every(c => c.count === 0 && c.pairs.length === 0));
+});
+
 test('structured results validate complete pair arithmetic while preserving printed ties and repeats', () => {
   assert.equal(tournamentResults.parse([group])[0]!.pairs.length, 1);
   assert.equal(tournamentResults.parse([{ ...group, pairs: [pair, { ...pair, note: 'Opakované místo ve zdroji.' }] }])[0]!.pairs.length, 2);

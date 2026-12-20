@@ -45,11 +45,11 @@ export async function checkOutput(directory: string, provenance: 'live' | 'fixtu
     if (!favicon?.startsWith('/')) throw new Error(`Missing local favicon: ${relative(root, file)}`);
     if (!body.includes('<html lang="cs"') || !/<title>[^<]+<\/title>/.test(body) || !/name="description" content="[^"]+"/.test(body)) throw new Error(`Missing Czech metadata: ${relative(root, file)}`);
     const route = `/${relative(root, file).replace(/index\.html$/, '')}`;
-    const is404 = route === '/404.html';
+    const unindexed = route === '/404.html' || route === '/zizkova-200/tv/';
     const robots = body.match(/name="robots" content="([^"]+)"/)?.[1];
-    if (context.noindex || is404 ? robots !== 'noindex, nofollow' : !!robots) throw new Error(`Incorrect indexing metadata: ${route}`);
+    if (context.noindex || unindexed ? robots !== 'noindex, nofollow' : !!robots) throw new Error(`Incorrect indexing metadata: ${route}`);
     const canonical = body.match(/rel="canonical" href="([^"]+)"/)?.[1];
-    if (canonical !== (origin && !is404 ? new URL(route, origin).href : undefined)) throw new Error(`Canonical does not match route/context: ${route}`);
+    if (canonical !== (origin && !unindexed ? new URL(route, origin).href : undefined)) throw new Error(`Canonical does not match route/context: ${route}`);
     const ogUrl = body.match(/property="og:url" content="([^"]+)"/)?.[1];
     if (ogUrl !== canonical) throw new Error(`Social URL does not match canonical: ${route}`);
     if (origin) {
@@ -93,7 +93,7 @@ export async function checkOutput(directory: string, provenance: 'live' | 'fixtu
   for (const entry of content.news.filter(e => e.data.draft)) if (sitemap.includes(`/novinky/${entry.data.slug}/`)) throw new Error('Draft in sitemap');
   for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) assertLink(resolve(root, 'index.html'), match[1]!);
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]!).sort();
-  const expectedLocations = context.noindex ? [] : [...html.keys()].filter(f => !f.endsWith('/404.html')).map(f => new URL(`/${relative(root, f).replace(/index\.html$/, '')}`, origin).href).sort();
+  const expectedLocations = context.noindex ? [] : [...html.keys()].filter(f => !f.endsWith('/404.html') && !f.endsWith('/zizkova-200/tv/index.html')).map(f => new URL(`/${relative(root, f).replace(/index\.html$/, '')}`, origin).href).sort();
   if (JSON.stringify(locations) !== JSON.stringify(expectedLocations)) throw new Error('Sitemap must contain exactly the indexable public routes');
   if (provenance === 'live' && [...html.values()].some(body => body.includes('TESTOVACÍ SPORTOVNÍ DATA'))) throw new Error('Fixture data in release output');
   console.log(`Output valid (${provenance}): ${html.size} HTML pages, ${files.length} files; local links, anchors, assets, metadata and drafts checked.`);
