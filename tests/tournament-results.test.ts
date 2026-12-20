@@ -199,17 +199,22 @@ test('interim results retain every start, qualify only flagged pairs and do not 
   const pairs = current.data.results.flatMap(g => g.pairs);
   assert.equal(current.data.resultsAsOf, '2026-12-20');
   assert.equal(current.data.archived, false);
-  assert.equal(pairs.length, 46);
-  assert.deepEqual(pairs.slice(0, 3).map(p => p.total), [2111, 2052, 1948]);
-  assert.deepEqual(['Muži', 'Ženy', 'Smíšené'].map(label => pairs.filter(p => p.category?.label === label && p.qualificationPosition).length), [9, 3, 11]);
+  assert.equal(pairs.length, 48);
+  assert.deepEqual(pairs.slice(0, 3).map(p => p.total), [2111, 2052, 1980]);
+  assert.deepEqual(['Muži', 'Ženy', 'Smíšené'].map(label => pairs.filter(p => p.category?.label === label && p.qualificationPosition).length), [9, 3, 12]);
   const corrected = pairs.find(p => p.players[0].name === 'Dvořáková Jitka')!;
   assert.ok(corrected);
   assert.equal(corrected.players[1].name, 'Vaněk Jan');
   const added = pairs.find(p => p.players[0].name === 'Somolíková Emílie')!;
   assert.equal(added.total, 1931);
-  assert.equal(added.qualificationPosition, 2);
+  assert.equal(added.qualificationPosition, 3);
   assert.equal(pairs.find(p => p.players[0].name === 'Hrstka Libor')!.qualificationPosition, undefined);
-  assert.equal(pairs.some(p => p.players.some(pl => ['Renáta Babická', 'Jiří Novotný', 'Lidman Linda', 'Kotal Michael'].includes(pl.name))), false);
+  assert.deepEqual(pairs.slice(2, 4).map(p => [p.position, p.players.map(pl => pl.name), p.total, p.category?.position, p.qualificationPosition]), [
+    [3, ['Lidman Linda', 'Kotal Michael'], 1980, 2, 2],
+    [4, ['Renáta Babická', 'Jiří Novotný'], 1966, 3, undefined],
+  ]);
+  assert.deepEqual(['Muži', 'Ženy', 'Smíšené'].map(label => pairs.filter(p => p.category?.label === label).length), [25, 4, 19]);
+  assert.equal(pairs.some(p => p.players.some(pl => ['Minařík Jiří', 'Dlabač Petr'].includes(pl.name))), false);
   assert.equal(pairs[0]!.qualificationPosition, 1);
   assert.equal(pairs[1]!.qualificationPosition, undefined);
   assert.equal(tournamentResults.safeParse([{ ...group, pairs: [{ ...pair, qualificationPosition: 1 }] }]).success, false);

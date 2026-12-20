@@ -2,7 +2,7 @@
 slug: "zizkova-200-2026-prubezne-vysledky-19-prosince"
 title: "Žižkova 200: Blanka Mašková s Jaroslavem Hažvou vedou výkonem 2111"
 publicationDate: "2026-12-20"
-summary: "Po startech do 20. prosince má Žižkova 200 výsledky 46 dokončených dvojic. Mašková s Hažvou vedou se součtem 2111 kuželek, zveřejňujeme první trojici i průběžnou kvalifikaci na MČR. Turnaj pokračuje do 29. prosince."
+summary: "Po startech do 20. prosince má Žižkova 200 výsledky 48 dokončených dvojic. Mašková s Hažvou vedou se součtem 2111 kuželek, zveřejňujeme první trojici i průběžnou kvalifikaci na MČR. Turnaj pokračuje do 29. prosince."
 draft: false
 ---
 
@@ -16,19 +16,19 @@ Jejich součet je o **16 kuželek vyšší** než dosavadní nejvyšší výkon 
 | --- | --- | --- | --- |
 | 1. | Jaroslav Hažva / Blanka Mašková | 1085 + 1026 | **2111** |
 | 2. | Jaroslav Hažva / Oldřich Roubek | 1072 + 980 | **2052** |
-| 3. | Jan Novák / Josef Troup | 981 + 967 | **1948** |
+| 3. | Lidman Linda / Kotal Michael | 1000 + 980 | **1980** |
 
-V dodaném zápisu je zatím **46 dokončených dvojic a 92 hráčských startů**. Opakované starty zůstávají samostatné — i proto má Jaroslav Hažva zastoupení v obou vedoucích dvojicích. Jde o **průběžné výsledky**, turnaj pokračuje až do **29. prosince 2026**.
+V dodaném zápisu je zatím **48 dokončených dvojic a 96 hráčských startů**. Opakované starty zůstávají samostatné — i proto má Jaroslav Hažva zastoupení v obou vedoucích dvojicích. Jde o **průběžné výsledky**, turnaj pokračuje až do **29. prosince 2026**.
 
-**Aktualizace 20. prosince:** doplnili jsme dvě dokončené dvojice (čtyři hráčské výsledky). Přehled nyní obsahuje **46 dvojic a 92 hráčských startů**; první tři místa se nemění. V kvalifikaci je **9 mužských, 3 ženské a 11 smíšených dvojic**. Dvě další dvojice mají v zápisu jen částečné výkony a do pořadí zatím nejsou zahrnuty. [Aktuální výsledky najdete na stránce ročníku 2026](/zizkova-200/2026/).
+**Aktualizace 20. prosince:** doplnili jsme kompletní výsledky dvojic **Lidman Linda / Kotal Michael (1980)** a **Renáta Babická / Jiří Novotný (1966)**. Linda s Michaelem se dostávají na **3. místo celkově**, Renáta s Jiřím na **4. místo**. Přehled nyní obsahuje **48 dvojic a 96 hráčských startů**. Další přihlášená dvojice zatím nemá vyplněné výkony, proto do pořadí není zahrnuta. [Aktuální výsledky najdete na stránce ročníku 2026](/zizkova-200/2026/).
 
 ## Také kvalifikace má svůj přehled
 
-Na [stránce ročníku 2026](/zizkova-200/2026/#vysledky-2026-kvalifikace) najdete samostatné průběžné pořadí kvalifikace na MČR podle kategorií: **9 mužských, 3 ženské a 11 smíšených dvojic**. Zahrnuje dvojice, které mají v zápisu u obou hráčů označení „Ano“ pro MČR. Pořadí ještě neznamená potvrzený postup.
+Na [stránce ročníku 2026](/zizkova-200/2026/#vysledky-2026-kvalifikace) najdete samostatné průběžné pořadí kvalifikace na MČR podle kategorií: **9 mužských, 3 ženské a 12 smíšených dvojic**. Zahrnuje dvojice, které mají v zápisu u obou hráčů označení „Ano“ pro MČR. Pořadí ještě neznamená potvrzený postup.
 
 [K výsledkům všech dvojic a hledání hráčů →](/zizkova-200/2026/#vysledky-2026-heading)
 
-[Stáhnout aktuální přehled k 20. prosinci včetně kvalifikačních kategorií (XLSX)](/downloads/zizkova-200/prehled-2026-12-20.xlsx)
+[Stáhnout aktuální přehled k 20. prosinci včetně kvalifikačních kategorií (XLSX)](/downloads/zizkova-200/prehled-2026-12-20-v2.xlsx)
 
 ## Přijďte si zahrát
 
