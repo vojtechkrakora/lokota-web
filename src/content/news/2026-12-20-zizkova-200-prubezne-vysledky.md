@@ -6,9 +6,11 @@ summary: "Po startech do 20. prosince má Žižkova 200 výsledky 48 dokončený
 draft: false
 ---
 
-**2111 kuželek za dvojici!** Blanka Mašková a Jaroslav Hažva se postarali o výborný výkon a po startech do **20. prosince** vedou letošní Žižkovu 200. Jaroslav zapsal **1085**, Blanka přidala **1026**. Dohromady je to výsledek, který si zaslouží pořádný potlesk.
+**2111 kuželek za dvojici!** Blanka Mašková a Jaroslav Hažva se postarali o výborný výkon na letošní Žižkově 200. Jaroslav zapsal **1085**, Blanka přidala **1026**. Dohromady je to výsledek, který si zaslouží pořádný potlesk.
 
 Jejich součet je o **16 kuželek vyšší** než dosavadní nejvyšší výkon v našem zveřejněném výsledkovém archivu: **2095** Jaroslava Hažvy a Radka Hejhala z [roku 2025](/zizkova-200/2025/). Srovnáváme dostupné archivní výsledky na tomto webu.
+
+<!-- zizkova-results:start -->
 
 ## První tři dvojice průběžného pořadí
 
@@ -30,10 +32,10 @@ Na [stránce ročníku 2026](/zizkova-200/2026/#vysledky-2026-kvalifikace) najde
 
 [Stáhnout aktuální přehled k 20. prosinci včetně kvalifikačních kategorií (XLSX)](/downloads/zizkova-200/prehled-2026-12-20-v2.xlsx)
 
+<!-- zizkova-results:end -->
+
 ## Přijďte si zahrát
 
 Žižkova 200 je turnaj dvojic na **200 hodů sdružených na hráče**, tedy **2 × 200 hs za dvojici**, pořádaný KK Lokomotiva Tábor. [Volné startovní termíny a přihlášení](https://www.turnajekuzelky.cz/turnaj/247) jsou dostupné v rezervačním systému.
 
 **Turnaj se hraje za podpory města Tábora.**
-
-Zdroj výsledků: správcem dodaný zápis startů do 20. prosince 2026. Řazení odpovídá přehledovému sešitu: celkový výkon, dorážka a menší počet chyb.

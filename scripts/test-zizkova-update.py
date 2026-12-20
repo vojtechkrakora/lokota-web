@@ -1,0 +1,100 @@
+"""Focused checks using the already published 46/48-pair workbooks; no browser suite."""
+import importlib.util
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+
+spec = importlib.util.spec_from_file_location('zizkova', Path(__file__).with_name('update-zizkova.py'))
+app = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(app)
+REPO = app.ROOT
+
+
+class ImportTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        for path in ['src/content/tournaments/2026.md', 'src/content/news/2026-12-20-zizkova-200-prubezne-vysledky.md', 'package.json']:
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(REPO / path, target)
+        (self.root / 'docs').mkdir()
+        (self.root / 'docs/tasks.md').write_text('Existing unrelated evidence.\n')
+        (self.root / 'node_modules').symlink_to(REPO / 'node_modules', target_is_directory=True)
+        (self.root / 'src/lib').symlink_to(REPO / 'src/lib', target_is_directory=True)
+        for name in ['zapis-2026-12-20.xlsx', 'prehled-2026-12-20.xlsx', 'zapis-2026-12-20-v2.xlsx', 'prehled-2026-12-20-v2.xlsx']:
+            target = self.root / 'public/downloads/zizkova-200' / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(REPO / 'public/downloads/zizkova-200' / name, target)
+        self.source = self.root / 'public/downloads/zizkova-200/zapis-2026-12-20-v2.xlsx'
+        self.overview = self.root / 'overview.xlsx'
+        app.ROOT = self.root
+
+    def tearDown(self):
+        app.ROOT = REPO
+        self.temp.cleanup()
+
+    def test_identical_source_is_noop(self):
+        before = (self.root / 'src/content/tournaments/2026.md').read_bytes()
+        report = app.update(self.source, self.overview, write=True)
+        self.assertIn('Beze změn', report['status'])
+        self.assertEqual(report['pairs'], 48)
+        self.assertFalse(self.overview.exists())
+        self.assertEqual((self.root / 'src/content/tournaments/2026.md').read_bytes(), before)
+
+    def test_replay_46_to_48(self):
+        path = self.root / 'src/content/tournaments/2026.md'
+        edition, body = app.load_content(path)
+        edition['downloads'] = [d for d in edition['downloads'] if '-v2.xlsx' not in d['path']]
+        sexes = app.known_players(app.openpyxl.load_workbook(self.root / 'public/downloads/zizkova-200/prehled-2026-12-20.xlsx'), [], [])
+        old, _, _ = app.read_pairs(self.root / 'public/downloads/zizkova-200/zapis-2026-12-20.xlsx', sexes)
+        edition['results'][0]['pairs'] = app.site_records(old)[0]
+        path.write_bytes(app.content_bytes(edition, body))
+        original = self.source.read_bytes()
+        assignments = {'men': ['Jiří Novotný', 'Kotal Michael'], 'women': ['Renáta Babická', 'Lidman Linda']}
+        preview = app.update(self.source, self.overview, **assignments)
+        self.assertEqual(preview['added'], ['D47', 'D48'])
+        self.assertFalse(self.overview.exists())
+        report = app.update(self.source, self.overview, write=True, **assignments)
+        self.assertEqual(report['qualification'], {'Smíšené': 12, 'Muži': 9, 'Ženy': 3})
+        self.assertEqual(report['pending'][0]['code'], 'D49')
+        edition, body = app.load_content(path)
+        pairs = edition['results'][0]['pairs']
+        self.assertEqual([p['total'] for p in pairs[:5]], [2111, 2052, 1980, 1966, 1948])
+        self.assertEqual(pairs[2]['qualificationPosition'], 2)
+        self.assertNotIn('qualificationPosition', pairs[3])
+        book = app.openpyxl.load_workbook(self.overview, data_only=True)
+        self.assertEqual(sum(isinstance(r[0], int) for r in book['Dvojice – smíšené'].values), 19)
+        self.assertEqual(sum(isinstance(r[0], int) for r in book['Jednotlivci – celkem'].values), 96)
+        self.assertEqual(self.source.read_bytes(), original)
+        self.assertIn('Existing unrelated evidence.', (self.root / 'docs/tasks.md').read_text())
+        news, article = app.load_content(self.root / 'src/content/news/2026-12-20-zizkova-200-prubezne-vysledky.md')
+        self.assertIn('| 3. | Lidman Linda / Kotal Michael | 1000 + 980 | **1980** |', article)
+        self.assertIn('2111 kuželek za dvojici!', article)
+        self.assertIn('Beze změn', app.update(self.source, self.overview, write=True)['status'])
+
+    def test_reject_loss_bad_sums_and_unknown_category(self):
+        year = self.root / 'src/content/tournaments/2026.md'
+        before = year.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'Zmizely dokončené'):
+            app.update(self.root / 'public/downloads/zizkova-200/zapis-2026-12-20.xlsx', self.overview, write=True)
+        self.assertEqual(year.read_bytes(), before)
+        self.assertFalse(self.overview.exists())
+        sexes = app.known_players(app.openpyxl.load_workbook(self.root / 'public/downloads/zizkova-200/prehled-2026-12-20-v2.xlsx'), [], [])
+        book = app.openpyxl.load_workbook(self.source, data_only=True)
+        book['ZÁPIS']['H3'] = book['ZÁPIS']['H3'].value + 1
+        bad = self.root / 'bad.xlsx'
+        book.save(bad)
+        with self.assertRaisesRegex(ValueError, 'Nesouhlasí dráha'):
+            app.read_pairs(bad, sexes)
+        book['ZÁPIS']['E3'] = 'Nové Jméno'
+        book.save(bad)
+        with self.assertRaisesRegex(ValueError, 'Neznámá kategorie'):
+            app.read_pairs(bad, sexes)
+        with self.assertRaisesRegex(ValueError, 'Rozporná kategorie'):
+            app.known_players(app.openpyxl.load_workbook(self.root / 'public/downloads/zizkova-200/prehled-2026-12-20-v2.xlsx'), ['Lidman Linda'], [])
+
+
+if __name__ == '__main__':
+    unittest.main()

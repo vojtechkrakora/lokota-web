@@ -19,7 +19,8 @@
     "test:editorial": "node scripts/content-smoke.ts",
     "preview": "astro preview --host 0.0.0.0",
     "check:functions": "wrangler pages functions build --outdir .cache/functions-check",
-    "preview:runtime": "wrangler pages dev dist --port 4321 --ip 0.0.0.0 --persist-to .cache/workerd"
+    "preview:runtime": "wrangler pages dev dist --port 4321 --ip 0.0.0.0 --persist-to .cache/workerd",
+    "zizkova:update": "bash scripts/update-zizkova.sh"
   },
   "dependencies": {
     "astro": "7.4.4"

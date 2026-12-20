@@ -1,0 +1,7 @@
+interface:
+  display_name: "Žižkova 200 – výsledky"
+  short_description: "Aktualizace výsledků Žižkovy 200 z Excelu"
+  default_prompt: "Použij $zizkova-200-update a zapracuj přiložený zápis výsledků Žižkovy 200."
+
+policy:
+  allow_implicit_invocation: true
