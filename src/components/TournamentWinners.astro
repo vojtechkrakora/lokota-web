@@ -6,7 +6,7 @@ const { entry } = Astro.props;
 const winners = tournamentWinners(entry.data.results);
 ---
 {winners.length > 0 && <section class="tournament-honours" aria-labelledby={`vitezove-${entry.data.year}`}>
-  <header><p class="eyebrow">Vítězné dvojice · {entry.data.year}</p><h2 id={`vitezove-${entry.data.year}`}>Patří jim potlesk.</h2></header>
+  <header><p class="eyebrow">{entry.data.resultsAsOf ? 'Průběžně nejlepší dvojice' : 'Vítězné dvojice'} · {entry.data.year}</p><h2 id={`vitezove-${entry.data.year}`}>{entry.data.resultsAsOf ? 'Průběžně vedou.' : 'Patří jim potlesk.'}</h2></header>
   <ul role="list">{winners.map(({ label, pair, groupId }) => <li>
     <p class="winner-category"><span aria-hidden="true">✦</span> {label}</p>
     {pair.players.map(player => <p class="winner-player"><strong>{player.name}</strong><span>{player.club}</span></p>)}

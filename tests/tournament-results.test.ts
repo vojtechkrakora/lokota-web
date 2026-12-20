@@ -53,15 +53,17 @@ test('latest results remain available before the current tournament and support 
   const editions = validateContent().tournaments;
   const order = editions.map(entry => entry.data.year);
   assert.equal(currentEdition(editions)?.data.year, 2026);
-  assert.equal(latestResultsEdition(editions)?.data.year, 2025);
+  assert.equal(latestResultsEdition(editions)?.data.year, 2026);
   assert.deepEqual(editions.map(entry => entry.data.year), order);
   assert.equal(latestResultsEdition([]), undefined);
-  const announced = editions.find(entry => entry.data.year === 2026)!;
+  const actual = editions.find(entry => entry.data.year === 2026)!;
+  const historical = editions.filter(entry => entry.data.year !== 2026);
+  const announced = { ...actual, data: { ...actual.data, results: [] } };
   assert.equal(hasTournamentResults(announced), false);
   assert.equal(hasTournamentResults({ ...announced, body: '## Výsledky\n\n## Propozice\nInformace.' }), false);
   const markdown = { ...announced, body: '## Výsledky\n\n| Dvojice | Celkem |\n| --- | --- |\n| Test | 1800 |\n' };
-  assert.equal(latestResultsEdition([...editions, markdown])?.data.year, 2026);
-  assert.equal(latestResultsEdition([...editions, { ...markdown, data: { ...markdown.data, draft: true } }])?.data.year, 2025);
+  assert.equal(latestResultsEdition([...historical, markdown])?.data.year, 2026);
+  assert.equal(latestResultsEdition([...historical, { ...markdown, data: { ...markdown.data, draft: true } }])?.data.year, 2025);
   assert.equal(hasTournamentResults({ ...announced, body: '## Výsledky\n\n' }), false);
   assert.equal(hasTournamentResults({ ...announced, body: '## Výsledky\n\n### Muži\n\n| Dvojice | Celkem |\n| --- | --- |\n| Test | 1800 |\n' }), true);
 });
@@ -131,7 +133,7 @@ test('spreadsheet archive keeps checked editions, incomplete entries and source 
   assert.match(notHeld.data.notHeldReason!, /covid/i);
   assert.equal(hasTournamentResults(notHeld), false);
   assert.equal(currentEdition(editions)?.data.year, 2026);
-  assert.equal(latestResultsEdition(editions)?.data.year, 2025);
+  assert.equal(latestResultsEdition(editions)?.data.year, 2026);
   const partial = editions.find(e => e.data.year === 2008)!;
   assert.match(partial.body, /Bervida Luboš/);
   assert.equal(partial.data.results[0]!.rankingConfirmed, false);
@@ -151,7 +153,7 @@ test('complete honours include overall and category awards independently without
   ]);
   assert.equal(awards[0]!.pair, awards[1]!.pair, 'Same pair retains both distinct source awards');
   assert.deepEqual(tournamentWinners(results(2023), true).map(w => w.label), ['Muži', 'Ženy', 'Smíšené']);
-  for (const year of [2008, 2021, 2026]) assert.deepEqual(tournamentWinners(results(year), true), []);
+  for (const year of [2008, 2021]) assert.deepEqual(tournamentWinners(results(year), true), []);
   const tied = tournamentResults.parse([{ ...group, pairs: [
     { ...pair, category: { label: 'Muži', position: 1 } },
     { ...pair, category: { label: 'Muži', position: 1 }, note: 'Shared source first place.' },
@@ -188,4 +190,23 @@ test('confirmed 2022 categories keep all three women pairs without duplicating s
   assert.equal(notHeld.data.results.length, 0);
   assert.match(notHeld.body, /2022/);
   assert.equal(tournamentWinners(corrected.data.results, true).length, 4);
+});
+
+
+test('interim results retain every start, qualify only flagged pairs and do not enter historical honours', () => {
+  const entries = validateContent().tournaments;
+  const current = entries.find(e => e.data.year === 2026)!;
+  const pairs = current.data.results.flatMap(g => g.pairs);
+  assert.equal(current.data.resultsAsOf, '2026-12-19');
+  assert.equal(current.data.archived, false);
+  assert.equal(pairs.length, 44);
+  assert.deepEqual(pairs.slice(0, 3).map(p => p.total), [2111, 2052, 1948]);
+  assert.deepEqual(['Muži', 'Ženy', 'Smíšené'].map(label => pairs.filter(p => p.category?.label === label && p.qualificationPosition).length), [9, 3, 10]);
+  assert.equal(pairs[0]!.qualificationPosition, 1);
+  assert.equal(pairs[1]!.qualificationPosition, undefined);
+  assert.equal(tournamentResults.safeParse([{ ...group, pairs: [{ ...pair, qualificationPosition: 1 }] }]).success, false);
+  assert.equal(tournamentResults.safeParse([{ ...group, pairs: [{ ...pair, category: { label: 'Muži', position: 1 }, qualificationPosition: 0 }] }]).success, false);
+  const schema = contentSchemas(z.string(), '2026-12-20').tournaments;
+  assert.equal(schema.safeParse({ ...current.data, resultsAsOf: '2026-12-21' }).success, false);
+  assert.equal(schema.safeParse({ ...current.data, results: [] }).success, false);
 });

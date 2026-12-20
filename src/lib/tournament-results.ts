@@ -9,9 +9,11 @@ const pair = z.object({
   players: z.tuple([player, player]),
   ...figures,
   category: z.object({ label: text, position: z.number().int().positive() }).strict().optional(),
+  qualificationPosition: z.number().int().positive().optional(),
   note: text.optional(),
   sourceArithmeticNote: text.optional(),
 }).strict().superRefine((p, ctx) => {
+  if (p.qualificationPosition && !p.category) ctx.addIssue({ code: 'custom', message: 'Qualification position requires a category', path: ['qualificationPosition'] });
   if (p.sourceArithmeticNote) return; // Explicitly documented original source figures only.
   p.players.forEach((player, index) => {
     if (player.full + player.spares !== player.total) ctx.addIssue({ code: 'custom', message: 'Player full + spares must equal total', path: ['players', index, 'total'] });

@@ -32,10 +32,11 @@ const actions = [
       </section>
       <section id="posledni-vysledky" class="tournament-section" aria-labelledby="posledni-vysledky-heading">
         <header class="tournament-section-heading">
-          <div><p class="eyebrow">Poslední zveřejněné výsledky</p><h2 id="posledni-vysledky-heading">{latest ? <>Jak se hrálo v roce {latest.data.year}</> : 'Výsledky připravujeme'}</h2></div>
+          <div><p class="eyebrow">Poslední zveřejněné výsledky</p><h2 id="posledni-vysledky-heading">{latest ? <>{latest.data.resultsAsOf ? 'Průběžné výsledky' : 'Jak se hrálo v roce'} {latest.data.year}</> : 'Výsledky připravujeme'}</h2></div>
           {latest && latest.data.results.length > 0 && <p class="small">{latest.data.results.reduce((sum, group) => sum + group.pairs.length, 0)} dvojic</p>}
         </header>
         {latest ? <>
+          {latest.data.resultsAsOf && <p class="notice">Průběžný stav po startech do {formatDate(latest.data.resultsAsOf)}. Turnaj pokračuje.</p>}
           {latest.data.results.map(group => <section class="tournament-preview-group" aria-labelledby={`prehled-${group.id}`}>
             <h3 id={`prehled-${group.id}`}>{group.label} · {group.rankingConfirmed === false ? 'první tři záznamy zdroje' : 'první tři místa'}</h3>
             <ol class="tournament-preview-list" role="list">{group.pairs.filter(pair => pair.position <= 3).map(pair => <li class="tournament-preview-row">
