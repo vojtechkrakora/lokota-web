@@ -1,24 +1,47 @@
 ---
 import type { TournamentResults } from '../lib/tournament-results.ts';
-interface Props { year: number; groups: TournamentResults; }
-const { year, groups } = Astro.props;
+interface Props { year: number; groups: TournamentResults; showCategoryStandings?: boolean; }
+const { year, groups, showCategoryStandings = false } = Astro.props;
 const total = groups.reduce((sum, group) => sum + group.pairs.length, 0);
-const qualification = ['Muži', 'Ženy', 'Smíšené'].map(label => ({
-  label, rows: groups.flatMap(group => group.pairs.map((pair, index) => ({ pair, anchor: `vysledky-${year}-${group.id}-pair-${index}` })))
+const categories = [{ label: 'Muži', id: 'muzi' }, { label: 'Ženy', id: 'zeny' }, { label: 'Smíšené', id: 'smisene' }];
+const pairRows = groups.flatMap(group => group.pairs.map((pair, index) => ({
+  pair, anchor: `vysledky-${year}-${group.id}-pair-${index}`, rankingConfirmed: group.rankingConfirmed,
+})));
+const categoryStandings = categories.map(({ label, id }) => ({
+  label, id, rows: pairRows.filter(row => row.rankingConfirmed !== false && row.pair.category?.label === label)
+    .toSorted((a, b) => a.pair.category!.position - b.pair.category!.position),
+}));
+const hasCategories = showCategoryStandings && categoryStandings.some(g => g.rows.length);
+const qualification = categories.map(({ label }) => ({
+  label, rows: pairRows
     .filter(({ pair }) => pair.category?.label === label && pair.qualificationPosition)
     .toSorted((a, b) => a.pair.qualificationPosition! - b.pair.qualificationPosition!),
 }));
 const prefix = `vysledky-${year}`;
+const hasQualification = qualification.some(g => g.rows.length);
 ---
 <section class="tournament-results" data-tournament-results aria-labelledby={`${prefix}-heading`}>
   <header class="tournament-results-heading">
     <div><p class="eyebrow">Výsledkový archiv · {year}</p><h3 id={`${prefix}-heading`}>Výsledky dvojic</h3></div>
     <p class="small">{total} dvojic · {total * 2} hráčských startů</p>
   </header>
-  {qualification.some(g => g.rows.length) && <section class="qualification" aria-labelledby={`${prefix}-kvalifikace`}>
+  {hasCategories && <section class="category-standings" aria-labelledby={`${prefix}-kategorie`}>
+    <h4 id={`${prefix}-kategorie`}>Průběžné pořadí všech dvojic podle kategorií</h4>
+    <p class="small">Všechny dokončené dvojice bez ohledu na účast v kvalifikaci MČR. Jména vedou na podrobné výsledky. Přehledy kategorií i kvalifikace zůstávají při hledání hráčů kompletní.</p>
+    <nav class="standings-nav" aria-label="Přehledy výsledků">
+      {categoryStandings.map(({ label, id, rows }) => rows.length > 0 && <a href={`#${prefix}-kategorie-${id}`}>{label} ({rows.length})</a>)}
+      {hasQualification && <a href={`#${prefix}-kvalifikace`}>Kvalifikace MČR</a>}
+      {groups[0] && <a href={`#${prefix}-${groups[0].id}`}>Podrobné výsledky všech dvojic</a>}
+    </nav>
+    {categoryStandings.map(({ label, id, rows }) => rows.length > 0 && <section>
+      <h5 id={`${prefix}-kategorie-${id}`}>{label} · všechny dvojice <span class="small">({rows.length})</span></h5>
+      <ol class="standings-list category-list" role="list">{rows.map(({ pair, anchor }) => <li><span>{pair.category!.position}.</span><a href={`#${anchor}`}>{pair.players.map(p => p.name).join(' / ')}</a><strong>{pair.total}</strong></li>)}</ol>
+    </section>)}
+  </section>}
+  {hasQualification && <section class="qualification" aria-labelledby={`${prefix}-kvalifikace`}>
     <h4 id={`${prefix}-kvalifikace`}>Průběžné pořadí v kvalifikaci na MČR</h4>
     <p class="small">Dvojice s označením „Ano“ u obou hráčů v zápisu. Pořadí podle celkového výkonu, dorážky a menšího počtu chyb; nejde o potvrzení postupu. Tento přehled zůstává při hledání hráčů kompletní.</p>
-    {qualification.map(({ label, rows }) => rows.length > 0 && <section><h5>{label}</h5><ol class="qualification-list" role="list">{rows.map(({ pair, anchor }) => <li><span>{pair.qualificationPosition}.</span><a href={`#${anchor}`}>{pair.players.map(p => p.name).join(' / ')}</a><strong>{pair.total}</strong></li>)}</ol></section>)}
+    {qualification.map(({ label, rows }) => rows.length > 0 && <section><h5>{label} · kvalifikace MČR</h5><ol class="standings-list qualification-list" role="list">{rows.map(({ pair, anchor }) => <li><span>{pair.qualificationPosition}.</span><a href={`#${anchor}`}>{pair.players.map(p => p.name).join(' / ')}</a><strong>{pair.total}</strong></li>)}</ol></section>)}
   </section>}
   <div class="tournament-search" data-search-controls hidden>
     <label for={`${prefix}-search`}>Najít hráče nebo oddíl</label>
@@ -86,7 +109,7 @@ const prefix = `vysledky-${year}`;
       status.textContent = `Zobrazeno ${visible} z ${total} dvojic.`;
       empty.hidden = visible !== 0;
     };
-    root.querySelectorAll('.qualification a').forEach(link => link.addEventListener('click', () => {
+    root.querySelectorAll('.qualification a, .category-standings a').forEach(link => link.addEventListener('click', () => {
       input.value = ''; update();
     }));
     input.addEventListener('input', update);
@@ -96,12 +119,14 @@ const prefix = `vysledky-${year}`;
   });
 </script>
 <style>
-  .qualification { margin-block: var(--s6); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--radius); }
-  .qualification h5 { margin-top: var(--s4); font-size: 1rem; }
-  .qualification-list { list-style: none; padding: 0; }
-  .qualification-list li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) 4rem; gap: var(--s2); align-items: center; padding-block: var(--s2); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-  .qualification-list a { min-height: 44px; display: flex; align-items: center; }
-  .qualification-list strong { text-align: right; }
+  .qualification, .category-standings { margin-block: var(--s6); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--radius); }
+  .qualification h5, .category-standings h5 { margin-top: var(--s4); font-size: 1rem; }
+  .standings-nav { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-block: var(--s3); }
+  .standings-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .standings-list { list-style: none; padding: 0; }
+  .standings-list li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) 4rem; gap: var(--s2); align-items: center; padding-block: var(--s2); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .standings-list a { min-height: 44px; display: flex; align-items: center; }
+  .standings-list strong { text-align: right; }
   .tournament-results { margin-block: var(--s12); font-variant-numeric: tabular-nums; }
   .tournament-results-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s6); }
   .tournament-results-heading h3 { margin-top: var(--s2); font-size: 1.8rem; }
