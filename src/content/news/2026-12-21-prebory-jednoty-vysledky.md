@@ -28,7 +28,7 @@ Disciplína: **120 HS**. Pořadí a celkové výkony přebíráme z dodané výs
 | 8. | Myslivcová, Marie | 395 | 155 | **550** |
 | 9. | Smažík, Karel | 372 | 170 | **542** |
 | 10. | Samec, Zdeněk | 362 | 169 | **531** |
-| 11. | Havránková, M... | 349 | 179 | **528** |
+| 11. | Havránková, Monika | 349 | 179 | **528** |
 | 12. | Cabadaj, Ctibor | 380 | 146 | **526** |
 | 13. | Dvořák, David | 353 | 170 | **523** |
 | 14. | Jinda, Martin | 338 | 167 | **505** |
@@ -41,11 +41,9 @@ Disciplína: **120 HS**. Pořadí a celkové výkony přebíráme z dodané výs
 | 21. | Vrbová, Gabriela | 305 | 113 | **418** |
 | 22. | Dvořáková, Jitka | 264 | 129 | **393** |
 | 23. | Vaňková, Markéta | 298 | 88 | **386** |
-| 24. | Vanek, Jan | 246 | 103 | **349** |
+| 24. | Vaněk, Jan | 246 | 103 | **349** |
 
 Dorážka Marie Myslivcové byla dodatečně upřesněna na **155 kuželek**; celkový výkon 550 i pořadí zůstávají beze změny. Přiložené PDF obsahuje původní zápis.
-
-U 11. místa je křestní jméno ve zdrojové listině zkráceno jako „M...“; ponecháváme původní zápis.
 
 [Dodanou výsledkovou listinu si můžete stáhnout v PDF](/downloads/prebory-jednoty/vysledky-2026.pdf).
 
