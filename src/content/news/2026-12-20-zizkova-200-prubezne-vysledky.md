@@ -9,6 +9,7 @@ draft: false
 
 
 
+
 **2111 kuželek za dvojici!** Blanka Mašková a Jaroslav Hažva se postarali o výborný výkon na letošní Žižkově 200. Jaroslav zapsal **1085**, Blanka přidala **1026**. Dohromady je to výsledek, který si zaslouží pořádný potlesk.
 
 Jejich součet je o **16 kuželek vyšší** než dosavadní nejvyšší výkon v našem zveřejněném výsledkovém archivu: **2095** Jaroslava Hažvy a Radka Hejhala z [roku 2025](/zizkova-200/2025/). Srovnáváme dostupné archivní výsledky na tomto webu.
@@ -27,9 +28,9 @@ Jejich součet je o **16 kuželek vyšší** než dosavadní nejvyšší výkon 
 
 Všechny pojmenované dvojice mají úplné výkony.
 
-Kvalifikace MČR — **Muži: 10, Ženy: 3, Smíšené: 12**. Zahrnuje pouze dvojice s Ano u obou hráčů; uvedené pořadí není potvrzením postupu.
+Kvalifikace MČR — **Muži: 10, Ženy: 2, Smíšené: 11**. Zahrnuje pouze dvojice s Ano u obou hráčů; uvedené pořadí není potvrzením postupu.
 
-[Úplné pořadí kategorií a výsledky](/zizkova-200/2026/#vysledky-2026-kategorie) · [Kvalifikace MČR](/zizkova-200/2026/#vysledky-2026-kvalifikace) · [Přehled ke stažení (XLSX)](/downloads/zizkova-200/prehled-2026-12-22-e3bd0dab91.xlsx)
+[Úplné pořadí kategorií a výsledky](/zizkova-200/2026/#vysledky-2026-kategorie) · [Kvalifikace MČR](/zizkova-200/2026/#vysledky-2026-kvalifikace) · [Přehled ke stažení (XLSX)](/downloads/zizkova-200/prehled-2026-12-22-03c737b680.xlsx)
 
 Zdroj: dodaný zápis startů k 22. prosince 2026. Řazení: celkem, dorážka, menší počet chyb.
 

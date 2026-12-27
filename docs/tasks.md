@@ -1156,3 +1156,6 @@ Pinned Node 24.22.2 content validation passed: 21 articles, 22 editions, 4 club 
 
 
 **T-62 aktualizace 2026-12-22:** Zapis-zizkovka-2026 (5).xlsx; SHA-256 e3bd0dab919e4165d195d62a7cc8ab5e66a09999a6c7a2a7e9ff00ca064b5b17; 62 dvojic/124 startů; nové D54, D55, D56, D57, D58, D59, D60, D61, D62; změněné žádné; neúplné 0. Součty, uložený přehled a schémata ověřeny; lokální příprava, publikace následuje samostatně. Jedenáct nových kategorií ověřeno v historických mužských/ženských výsledcích; zbývající Bilský/Linhart/Hejpetr/Valdman (muži) a Pešková (ženy) výslovně potvrdil uživatel. Zveřejnění dle dosavadní autorizace.
+
+
+**T-62 aktualizace 2026-12-22:** Zapis-zizkovka-2026 (6).xlsx; SHA-256 03c737b6801627319902dd7a0a04d2c60ec907f699ca095d9b40492683039cdf; 62 dvojic/124 startů; nové žádné; změněné D32, D10; neúplné 0. Součty, uložený přehled a schémata ověřeny; lokální příprava, publikace následuje samostatně. Zpracováno 2026-12-27; datum výsledků zůstává 22. prosince dle posledních startů ve zdroji. Všechny výkony a celkové/kategoriální pořadí zachovány; Vrbová/Pejšová a Dvořáková/Vaněk již nemají oba příznak Ano pro MČR. Kvalifikace nyní 10 mužských, 2 ženské, 11 smíšených dvojic. Zveřejnění dle dosavadní autorizace.
