@@ -33,7 +33,7 @@ const socialLogo = await getImage({ src: clubLogo, width: 900, height: 900, form
       <header class="tv-header">
         <Image src={clubLogo} alt="Logo KK Lokomotiva Tábor" width={80} height={80} widths={[80, 160]} sizes="5vw" format="webp" loading="eager" />
         <div><p class="tv-club">{site.clubName} · turnaj dvojic</p><h1>Žižkova 200 <span>{current?.data.year}</span></h1></div>
-        <div class="tv-status"><strong>{interim ? 'Průběžné výsledky' : 'Zveřejněné výsledky'}</strong>{current?.data.resultsAsOf && <p>Po startech do <time datetime={current.data.resultsAsOf}>{formatDate(current.data.resultsAsOf)}</time></p>}</div>
+        <div class="tv-status"><strong>{interim ? 'Průběžné výsledky' : current?.data.completed ? 'Turnaj ukončen · konečné výsledky' : 'Zveřejněné výsledky'}</strong>{current?.data.resultsAsOf && <p>Po startech do <time datetime={current.data.resultsAsOf}>{formatDate(current.data.resultsAsOf)}</time></p>}</div>
       </header>
       {hasResults ? <div class="tv-categories">
         {categories.map(category => <section class="tv-category" aria-label={category.label}>

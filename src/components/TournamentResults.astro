@@ -1,7 +1,7 @@
 ---
 import type { TournamentResults } from '../lib/tournament-results.ts';
-interface Props { year: number; groups: TournamentResults; showCategoryStandings?: boolean; }
-const { year, groups, showCategoryStandings = false } = Astro.props;
+interface Props { year: number; groups: TournamentResults; showCategoryStandings?: boolean; interim?: boolean; }
+const { year, groups, showCategoryStandings = false, interim = false } = Astro.props;
 const total = groups.reduce((sum, group) => sum + group.pairs.length, 0);
 const categories = [{ label: 'Muži', id: 'muzi' }, { label: 'Ženy', id: 'zeny' }, { label: 'Smíšené', id: 'smisene' }];
 const pairRows = groups.flatMap(group => group.pairs.map((pair, index) => ({
@@ -26,7 +26,7 @@ const hasQualification = qualification.some(g => g.rows.length);
     <p class="small">{total} dvojic · {total * 2} hráčských startů</p>
   </header>
   {hasCategories && <section class="category-standings" aria-labelledby={`${prefix}-kategorie`}>
-    <h4 id={`${prefix}-kategorie`}>Průběžné pořadí všech dvojic podle kategorií</h4>
+    <h4 id={`${prefix}-kategorie`}>{interim ? 'Průběžné pořadí všech dvojic podle kategorií' : 'Konečné pořadí všech dvojic podle kategorií'}</h4>
     <p class="small">Všechny dokončené dvojice bez ohledu na účast v kvalifikaci MČR. Jména vedou na podrobné výsledky. Přehledy kategorií i kvalifikace zůstávají při hledání hráčů kompletní.</p>
     <nav class="standings-nav" aria-label="Přehledy výsledků">
       {categoryStandings.map(({ label, id, rows }) => rows.length > 0 && <a href={`#${prefix}-kategorie-${id}`}>{label} ({rows.length})</a>)}
@@ -39,7 +39,7 @@ const hasQualification = qualification.some(g => g.rows.length);
     </section>)}
   </section>}
   {hasQualification && <section class="qualification" aria-labelledby={`${prefix}-kvalifikace`}>
-    <h4 id={`${prefix}-kvalifikace`}>Průběžné pořadí v kvalifikaci na MČR</h4>
+    <h4 id={`${prefix}-kvalifikace`}>{interim ? 'Průběžné pořadí v kvalifikaci na MČR' : 'Pořadí v kvalifikaci na MČR'}</h4>
     <p class="small">Dvojice s označením „Ano“ u obou hráčů v zápisu. Pořadí podle celkového výkonu, dorážky a menšího počtu chyb; nejde o potvrzení postupu. Tento přehled zůstává při hledání hráčů kompletní.</p>
     {qualification.map(({ label, rows }) => rows.length > 0 && <section><h5>{label} · kvalifikace MČR</h5><ol class="standings-list qualification-list" role="list">{rows.map(({ pair, anchor }) => <li><span>{pair.qualificationPosition}.</span><a href={`#${anchor}`}>{pair.players.map(p => p.name).join(' / ')}</a><strong>{pair.total}</strong></li>)}</ol></section>)}
   </section>}
@@ -73,7 +73,7 @@ const hasQualification = qualification.some(g => g.rows.length);
           </div>)}
         </div>
         <dl class="tournament-pair-figures"><div><dt>Plné dvojice</dt><dd>{pair.full}</dd></div><div><dt>Dorážka dvojice</dt><dd>{pair.spares}</dd></div><div><dt>Chyby dvojice</dt><dd>{pair.errors}</dd></div></dl>
-        {pair.qualificationPosition && <p class="tournament-result-note">Kvalifikace MČR · {pair.category?.label}: {pair.qualificationPosition}. místo průběžně</p>}
+        {pair.qualificationPosition && <p class="tournament-result-note">Kvalifikace MČR · {pair.category?.label}: {pair.qualificationPosition}. místo{interim && ' průběžně'}</p>}
         {pair.note && <p class="tournament-result-note">Poznámka ke zdroji: {pair.note}</p>}
         {pair.sourceArithmeticNote && <p class="tournament-result-note">Nesrovnalost v původní listině: {pair.sourceArithmeticNote}</p>}
       </li>)}

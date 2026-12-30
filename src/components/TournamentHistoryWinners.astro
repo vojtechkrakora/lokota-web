@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { tournamentWinners } from '../lib/tournament-overview.ts';
 interface Props { editions: CollectionEntry<'tournaments'>[]; }
-const years = Astro.props.editions.filter(entry => entry.data.archived)
+const years = Astro.props.editions.filter(entry => entry.data.archived || entry.data.completed)
   .toSorted((a, b) => b.data.year - a.data.year)
   .map(entry => ({ entry, winners: tournamentWinners(entry.data.results, true) }));
 const awards = years.reduce((sum, year) => sum + year.winners.length, 0);
@@ -10,7 +10,7 @@ const awards = years.reduce((sum, year) => sum + year.winners.length, 0);
 <section id="vitezove" class="history-honours" aria-labelledby="vitezove-heading">
   <header class="tournament-section-heading">
     <div><p class="eyebrow">Žižkova 200 · síň vítězů</p><h2 id="vitezove-heading">Všichni vítězové na jednom místě.</h2></div>
-    <p class="small">{awards} ocenění · {years.length} archivních ročníků</p>
+    <p class="small">{awards} ocenění · {years.length} ročníků v přehledu</p>
   </header>
   <p class="history-intro">Celkové prvenství i vítězové kategorií podle původních listin. Jedna dvojice může získat obě ocenění. U neověřených ročníků najdete vysvětlení.</p>
   {years.length ? <div class="history-years">{years.map(({ entry, winners }) => <section class="history-year" aria-labelledby={`vitezove-${entry.data.year}`}>

@@ -212,11 +212,12 @@ test('confirmed 2022 categories keep all three women pairs without duplicating s
 });
 
 
-test('interim results retain every start, qualify only flagged pairs and do not enter historical honours', () => {
+test('completed results retain all starts, category and qualification ranks and reject contradictory status', () => {
   const entries = validateContent().tournaments;
   const current = entries.find(e => e.data.year === 2026)!;
   const pairs = current.data.results.flatMap(g => g.pairs);
-  assert.match(current.data.resultsAsOf!, /^2026-\d{2}-\d{2}$/);
+  assert.equal(current.data.completed, true);
+  assert.equal(current.data.resultsAsOf, undefined);
   assert.equal(current.data.archived, false);
   assert.ok(pairs.length > 0);
   assert.deepEqual(pairs.map(p => p.position), pairs.map((_, i) => i + 1));
@@ -229,7 +230,13 @@ test('interim results retain every start, qualify only flagged pairs and do not 
   }
   assert.equal(tournamentResults.safeParse([{ ...group, pairs: [{ ...pair, qualificationPosition: 1 }] }]).success, false);
   assert.equal(tournamentResults.safeParse([{ ...group, pairs: [{ ...pair, category: { label: 'Muži', position: 1 }, qualificationPosition: 0 }] }]).success, false);
-  const schema = contentSchemas(z.string(), '2026-12-20').tournaments;
-  assert.equal(schema.safeParse({ ...current.data, resultsAsOf: '2026-12-21' }).success, false);
-  assert.equal(schema.safeParse({ ...current.data, results: [] }).success, false);
+  const schema = contentSchemas(z.string(), '2026-12-30').tournaments;
+  assert.equal(schema.safeParse(current.data).success, true);
+  for (const change of [{ resultsAsOf: '2026-12-29' }, { results: [] }, { endDate: undefined }, { endDate: '2026-12-31' }]) {
+    assert.equal(schema.safeParse({ ...current.data, ...change }).success, false);
+  }
+  assert.equal(schema.safeParse({ ...current.data, completed: false, resultsAsOf: '2026-12-29' }).success, true);
+  assert.equal(schema.safeParse({ ...current.data, completed: false, resultsAsOf: '2026-12-31' }).success, false);
+  assert.equal(current.data.downloads.filter(d => !d.archived).length, 1);
+  assert.ok(current.data.downloads.filter(d => d.archived).length > 0);
 });

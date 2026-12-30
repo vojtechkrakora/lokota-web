@@ -1,15 +1,11 @@
 ---
 slug: zizkova-200-2026-prubezne-vysledky-19-prosince
-title: 'Žižkova 200 2026: průběžné výsledky'
+title: 'Žižkova 200 2026: konečné výsledky'
 publicationDate: '2026-12-20'
-summary: 'Průběžné výsledky k 29. prosince 2026: 104 dokončených dvojic. Vedoucí dvojice má 2111 kuželek; na webu najdete úplné kategorie i kvalifikaci
-  MČR.'
+summary: 'Turnaj je ukončen: 104 dvojic a 208 startů. Zvítězili Jaroslav Hažva a Blanka Mašková výkonem 2111 kuželek. Zveřejňujeme konečné pořadí
+  kategorií i kvalifikace MČR.'
 draft: false
 ---
-
-
-
-
 
 **2111 kuželek za dvojici!** Blanka Mašková a Jaroslav Hažva se postarali o výborný výkon na letošní Žižkově 200. Jaroslav zapsal **1085**, Blanka přidala **1026**. Dohromady je to výsledek, který si zaslouží pořádný potlesk.
 
@@ -17,7 +13,7 @@ Jejich součet je o **16 kuželek vyšší** než dosavadní nejvyšší výkon 
 
 <!-- zizkova-results:start -->
 
-## První tři dvojice průběžného pořadí
+## První tři dvojice konečného pořadí
 
 | Pořadí | Dvojice | Výkony hráčů | Součet |
 | --- | --- | --- | --- |
@@ -25,7 +21,7 @@ Jejich součet je o **16 kuželek vyšší** než dosavadní nejvyšší výkon 
 | 2. | Hažva Jaroslav / Roubek Oldřich | 1072 + 980 | **2052** |
 | 3. | Dejda Filip / Čožík Tomáš | 1029 + 981 | **2010** |
 
-**Aktualizace k 29. prosince 2026: 104 dvojic a 208 hráčských startů.** Výsledky jsou průběžné. Opakované starty zůstávají samostatné.
+**Aktualizace k 29. prosince 2026: 104 dvojic a 208 hráčských startů.** Turnaj je ukončen; výsledky jsou konečné. Opakované starty zůstávají samostatné.
 
 Všechny pojmenované dvojice mají úplné výkony.
 
@@ -37,8 +33,8 @@ Zdroj: dodaný zápis startů k 29. prosince 2026. Řazení: celkem, dorážka, 
 
 <!-- zizkova-results:end -->
 
-## Přijďte si zahrát
+## Děkujeme za účast
 
-Žižkova 200 je turnaj dvojic na **200 hodů sdružených na hráče**, tedy **2 × 200 hs za dvojici**, pořádaný KK Lokomotiva Tábor. [Volné startovní termíny a přihlášení](https://www.turnajekuzelky.cz/turnaj/247) jsou dostupné v rezervačním systému.
+Žižkova 200 je turnaj dvojic na **200 hodů sdružených na hráče**, tedy **2 × 200 hs za dvojici**, pořádaný KK Lokomotiva Tábor. Ročník 2026 proběhl od 11. do 29. prosince a je ukončen.
 
 **Turnaj se hraje za podpory města Tábora.**

@@ -1,0 +1,20 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { files: CollectionEntry<'tournaments'>['data']['downloads']; }
+const { files } = Astro.props;
+const primary = files.filter(file => !file.archived);
+const archive = files.filter(file => file.archived);
+---
+{primary.length > 0 && <div class="source-links">{primary.map(file => <a href={file.path} download>{file.label} ↓</a>)}</div>}
+{archive.length > 0 && <details class="download-archive">
+  <summary>Archiv průběžných přehledů a zápisů ({archive.length} souborů)</summary>
+  <ul>{archive.map(file => <li><a href={file.path} download>{file.label} ↓</a></li>)}</ul>
+</details>}
+<style>
+  .source-links { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); margin-top: var(--s3); }
+  a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+  .source-links a { font-weight: 650; }
+  .download-archive { margin-top: var(--s3); }
+  summary { min-height: 44px; padding-block: var(--s3); cursor: pointer; color: var(--navy); font-weight: 650; }
+  ul { padding-left: var(--s4); }
+</style>

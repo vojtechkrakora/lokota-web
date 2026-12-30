@@ -354,3 +354,6 @@ Owner-authorized inexpensive recurring tournament updates, 2026-12-20 (T-62; FR-
 
 
 T-62 refinement, 2026-12-30 (FR-07/FR-09): owner confirms source MČR value nereg means excluded from qualification, like Ne; accept it without changing original XLSX bytes. Owner also confirms latest Ano for Vrbová/Pejšová and Dvořáková/Vaněk supersedes their previous Ne.
+
+
+Owner-requested tournament closure, 2026-12-30 (T-65; FR-07/FR-09; NFR-01–NFR-03): mark 2026 explicitly completed with final standings on landing/year/archive/TV and the existing article. Preserve all 104 pairs, 31 qualification entries, ranks, totals, search, complete category overviews, source bytes and URLs. Keep the latest overview readily downloadable; place original XLSX records and previous interim overviews in a closed, keyboard-accessible native details archive. Remove expired registration invitations and interim claims from current edition content. Qualification standings do not imply confirmed MČR advancement. Reuse ongoing authorized Git/Pages tournament publication.

@@ -428,3 +428,6 @@ T-62 (D-03/D-09), 2026-12-20: one Python command wrapped by npm; isolated ignore
 
 
 T-62 (D-03/D-09), 2026-12-30: extend the existing MČR allowlist with case-insensitive nereg; eligibility remains exactly Ano for both players. Preserve original values in source download, reject other unknown flags and cover mixed flag combinations in one focused parser check.
+
+
+T-65 (D-03/D-09), 2026-12-30: add optional completed=false edition state, requiring ended dates/results and no interim resultsAsOf. Keep 2026 selectable as current until a successor exists. Remove its interim cutoff, preserve source cutoff in prose. Add per-download archived=false and reuse a small download component with primary links plus closed native details for archived links. Pass interim wording explicitly to results; completed editions retain full categories and enter honours. No new browser script, dependency, service, source overwrite or URL migration.
