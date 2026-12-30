@@ -357,3 +357,6 @@ T-62 refinement, 2026-12-30 (FR-07/FR-09): owner confirms source MČR value nere
 
 
 Owner-requested tournament closure, 2026-12-30 (T-65; FR-07/FR-09; NFR-01–NFR-03): mark 2026 explicitly completed with final standings on landing/year/archive/TV and the existing article. Preserve all 104 pairs, 31 qualification entries, ranks, totals, search, complete category overviews, source bytes and URLs. Keep the latest overview readily downloadable; place original XLSX records and previous interim overviews in a closed, keyboard-accessible native details archive. Remove expired registration invitations and interim claims from current edition content. Qualification standings do not imply confirmed MČR advancement. Reuse ongoing authorized Git/Pages tournament publication.
+
+
+T-66 (FR-05/FR-07/FR-09), authorized 2026-12-30: publish a new final tournament article with existing tournament artwork, 104 pairs/208 starts/distinct participants audited for name variants, top five pairs per category, then five mobile-friendly result tabs (overall pairs, pair fulls, pair spares, individuals by sex, all individuals). Category tags and optional simple filtering; preserve repeated starts in result tables. Owner confirms Baloun Jiří and Baloun Jiří st. are different people. No player profiles. Publication explicitly requested.

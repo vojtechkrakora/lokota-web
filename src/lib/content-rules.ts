@@ -9,7 +9,7 @@ const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).refine(v => !['stran
 export function contentSchemas<T extends z.ZodType>(image: T, today = pragueClock(new Date()).date) {
   const picture = z.object({ src: image, alt, caption: text.optional() }).strict();
   return {
-    news: z.object({ slug, title: text, publicationDate: calendarDate, summary: text, author: text.optional(), cover: picture.optional(), gallery: z.array(picture).default([]), draft: z.boolean().default(false) }).strict()
+    news: z.object({ slug, title: text, publicationDate: calendarDate, summary: text, tournamentReport: z.number().int().min(1900).max(9999).optional(), author: text.optional(), cover: picture.optional(), gallery: z.array(picture).default([]), draft: z.boolean().default(false) }).strict()
       .refine(d => d.draft || d.publicationDate <= today, { message: 'Published articles cannot have future dates', path: ['publicationDate'] }),
     tournaments: z.object({ year: z.number().int().min(1900).max(9999), name: text.default('Žižkova 200'), description: text,
       startDate: calendarDate.optional(), endDate: calendarDate.optional(), isCurrent: z.boolean().default(false), archived: z.boolean().default(false), draft: z.boolean().default(false), qualifiesForMcr: z.boolean().optional(),

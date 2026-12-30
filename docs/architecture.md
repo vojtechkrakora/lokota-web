@@ -431,3 +431,6 @@ T-62 (D-03/D-09), 2026-12-30: extend the existing MČR allowlist with case-insen
 
 
 T-65 (D-03/D-09), 2026-12-30: add optional completed=false edition state, requiring ended dates/results and no interim resultsAsOf. Keep 2026 selectable as current until a successor exists. Remove its interim cutoff, preserve source cutoff in prose. Add per-download archived=false and reuse a small download component with primary links plus closed native details for archived links. Pass interim wording explicitly to results; completed editions retain full categories and enter honours. No new browser script, dependency, service, source overwrite or URL migration.
+
+
+T-66 (D-03/D-09): optional tournamentReport year on ordinary news selects checked completed edition plus local audited identity/sex mapping. Build all rankings statically from stored results, never fetch during render. Canonicalize word order/diacritics plus explicit aliases for editorial person count only; keep original result spellings. Native exclusive details fallback enhanced into accessible keyboard tabs, one bounded scrollable table area, optional category select and no frontend framework. Existing Astro image pipeline reuses tournament artwork. No new dependencies.

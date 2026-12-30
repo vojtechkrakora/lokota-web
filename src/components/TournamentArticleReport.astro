@@ -1,0 +1,73 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Table from './TournamentReportTable.astro';
+import { tournamentReport } from '../lib/tournament-report.ts';
+import people from '../data/tournament-report-people.json';
+interface Props { edition: CollectionEntry<'tournaments'>; }
+const { edition } = Astro.props;
+const identities = people.find(p => p.year===edition.data.year);
+if (!identities) throw new Error('Missing audited tournament identities');
+const report = tournamentReport(edition.data.results, identities);
+const pairRows = (pairs: typeof report.pairs, categoryRank = false) => pairs.map((p,i) => ({...p, position:categoryRank ? p.category!.position : i+1, names:p.players.map(v=>v.name).join(' / '), category:p.category!.label ?? 'Neuvedena'}));
+const individualRows = (rows: typeof report.individuals) => rows.map((p,i) => ({...p, position:i+1, names:p.name}));
+const tabs = [
+ {id:'dvojice', label:'Dvojice · celkem', tables:[{caption:'Všechny dvojice podle celkového výkonu',rows:pairRows(report.pairs)}]},
+ {id:'plne', label:'Dvojice · plné',tables:[{caption:'Nejlepší plné dvojic',rows:pairRows(report.fulls)}]},
+ {id:'dorazka',label:'Dvojice · dorážka',tables:[{caption:'Nejlepší dorážka dvojic',rows:pairRows(report.spares)}]},
+ {id:'jednotlivci-kategorie',label:'Jednotlivci · kategorie',tables:['Muži','Ženy'].map(label => ({caption:`Jednotlivci — ${label}`,rows:individualRows(report.individuals.filter(p=>p.category===label))}))},
+ {id:'jednotlivci',label:'Jednotlivci · celkem',tables:[{caption:'Všechny jednotlivé starty',rows:individualRows(report.individuals)}]},
+];
+---
+<section class="report-top" aria-labelledby="nejlepsi-kategorie"><h2 id="nejlepsi-kategorie">Pět nejlepších dvojic v každé kategorii</h2>
+{report.categories.map(category => <section><h3>{category.label}</h3><Table compact caption={`${category.label} — prvních pět`} rows={pairRows(category.pairs.slice(0,5),true)} /></section>)}
+</section>
+<section class="report-results" data-report-results aria-labelledby="podrobne-vysledky"><h2 id="podrobne-vysledky">Výsledky podle vašeho výběru</h2>
+<p>Vyberte přehled. Dlouhé tabulky lze posouvat uvnitř rámečku i do stran. Každý start zůstává samostatný — jednotlivci se proto mohou objevit vícekrát.</p>
+<p class="small">Celkové pořadí vychází z výsledkové listiny. Přehledy plných a dorážky řadíme podle dané disciplíny, při shodě podle celkového výkonu, menšího počtu chyb a původního pořadí. Jednotlivce řadíme podle celku, dorážky a menšího počtu chyb.</p>
+<div data-tabs hidden aria-label="Výběr výsledkového přehledu"></div>
+<div class="report-filter" data-filter hidden><label>Kategorie <select><option value="">Všechny</option><option value="Muži">Muži</option><option value="Ženy">Ženy</option><option value="Smíšené">Smíšené</option></select></label><p data-filter-status role="status" aria-live="polite"></p></div>
+{tabs.map((tab,i) => <details name={`report-${edition.data.year}`} id={`report-${tab.id}`} data-report-panel open={i===0}><summary>{tab.label}</summary>{tab.tables.map(t=><Table {...t} />)}</details>)}
+<p class="small">Počet {report.persons} různých účastníků počítá opakované starty jednou. Sjednocujeme pořadí jména, diakritiku a ověřené varianty Olda/Oldřich Roubek a Dvořak/Dvořák David. Baloun Jiří a Baloun Jiří st. jsou dva různí lidé. Původní zápis jmen ve výsledcích zachováváme.</p>
+<p><a href={`/zizkova-200/${edition.data.year}/`}>Konečné výsledky, zdroje a přehled ke stažení →</a></p>
+</section>
+<script>
+document.querySelectorAll<HTMLElement>('[data-report-results]').forEach(root => {
+ const panels=[...root.querySelectorAll<HTMLDetailsElement>('[data-report-panel]')];
+ const nav=root.querySelector<HTMLElement>('[data-tabs]')!;
+ const filter=root.querySelector<HTMLElement>('[data-filter]')!;
+ const select=filter.querySelector('select')!;
+ const status=filter.querySelector<HTMLElement>('[data-filter-status]')!;
+ let active=0;
+ function applyFilter() {
+  let visible=0; const rows=[...panels[active]!.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+  rows.forEach(row=>{ row.hidden=!!select.value && row.dataset.category!==select.value; if(!row.hidden) visible++; });
+  status.textContent=`Zobrazeno ${visible} z ${rows.length} výsledků.`;
+ }
+ const buttons=panels.map((panel,i)=>{
+  const button=document.createElement('button'); button.type='button';button.textContent=panel.querySelector('summary')!.textContent;
+  button.id=`${panel.id}-tab`;button.setAttribute('role','tab');button.setAttribute('aria-controls',panel.id);
+  panel.removeAttribute('name');panel.open=true;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',button.id);
+  button.addEventListener('click',()=>activate(i));nav.append(button);return button;
+ });
+ function activate(i:number) {
+  active=i;panels.forEach((p,j)=>{p.hidden=i!==j; buttons[j]!.setAttribute('aria-selected',String(i===j));buttons[j]!.tabIndex=i===j?0:-1;});
+  const mixed=select.querySelector<HTMLOptionElement>('option[value="Smíšené"]')!;mixed.hidden=i>=3;if(i>=3&&select.value==='Smíšené')select.value='';applyFilter();
+ }
+ nav.setAttribute('role','tablist');nav.addEventListener('keydown',e=>{
+  if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;e.preventDefault();
+  const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(active+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;
+  activate(next);buttons[next]!.focus();
+ });
+ select.addEventListener('change',applyFilter);root.classList.add('enhanced');nav.hidden=false;filter.hidden=false;activate(0);
+});
+</script>
+<style>
+.report-top,.report-results { margin-top:var(--s10); min-width:0; }
+h2 { font-size:clamp(1.4rem,3vw,2rem); margin-block:var(--s6) var(--s4); } h3 { margin-block:var(--s6) var(--s3); }
+p { margin-block:var(--s3); } details { margin-top:var(--s3); } summary { cursor:pointer; padding:var(--s3); font-weight:700; min-height:44px; border:1px solid var(--line); border-radius:var(--radius); }
+[data-tabs] { display:flex; flex-wrap:wrap; gap:.4rem; margin-block:var(--s4); } [data-tabs][hidden],.report-filter[hidden],details[hidden] { display:none; }
+:global([data-report-results] [role=tab]) { min-height:44px; padding:.6rem .8rem; border:1px solid var(--line); border-radius:var(--radius-small); background:var(--white); color:var(--navy); font:inherit; font-weight:650; cursor:pointer; }
+:global([data-report-results] [role=tab][aria-selected=true]) { background:var(--navy); color:var(--white); }
+.enhanced summary { display:none; }.report-filter { display:flex; flex-wrap:wrap; gap:var(--s4); align-items:center; margin-bottom:var(--s3); }
+select { min-height:44px; padding:.4rem; font:inherit; } :global(tr[hidden]) { display:none; }
+</style>

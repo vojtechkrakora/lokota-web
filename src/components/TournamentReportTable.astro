@@ -1,0 +1,19 @@
+---
+interface Row { position: number; names: string; club?: string; category: string; full: number; spares: number; total: number; errors: number; }
+interface Props { rows: Row[]; caption: string; compact?: boolean; }
+const { rows, caption, compact = false } = Astro.props;
+---
+<div class="table-scroll" tabindex="0" role="region" aria-label={`${caption} — tabulku lze posouvat`}>
+<table><caption>{caption}</caption><thead><tr><th scope="col">Poř.</th><th scope="col">Jméno / dvojice</th>{!compact && <><th scope="col">Kategorie</th><th scope="col">Plné</th><th scope="col">Dor.</th></>}<th scope="col">Celkem</th>{!compact && <th scope="col">Ch.</th>}</tr></thead>
+<tbody>{rows.map(row => <tr data-category={row.category}><td>{row.position}.</td><th scope="row">{row.names}{row.club && <small>{row.club}</small>}</th>{!compact && <><td><span class="tag">{row.category}</span></td><td>{row.full}</td><td>{row.spares}</td></>}<td><strong>{row.total}</strong></td>{!compact && <td>{row.errors}</td>}</tr>)}</tbody></table>
+</div>
+<style>
+.table-scroll { max-height: 34rem; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); overscroll-behavior: contain; }
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:.875rem; }
+caption { text-align:left; padding:.75rem; font-weight:700; color:var(--navy); }
+thead th { position:sticky; top:0; background:var(--panel); z-index:1; white-space:nowrap; }
+th,td { text-align:left; padding:.6rem .65rem; border-bottom:1px solid var(--line); }
+tbody th { min-width:12rem; font-weight:600; } small { display:block; font-size:.75rem; font-weight:400; color:var(--muted); }
+.tag { display:inline-block; padding:.15rem .4rem; border-radius:.3rem; background:var(--panel); font-size:.75rem; white-space:nowrap; }
+@media(max-width:40rem) { .table-scroll { max-height:28rem; } th,td { padding:.5rem; } }
+</style>
