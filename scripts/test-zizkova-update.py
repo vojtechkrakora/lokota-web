@@ -120,10 +120,26 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(report['added'], [])
         self.assertEqual(report['qualification'], {'Smíšené': 17, 'Muži': 8, 'Ženy': 5})
         self.assertIn('181 různých lidí', article.read_text())
+        self.assertEqual(len(json.loads(people.read_text())[0]['unregistered']), 12)
         self.assertNotIn('180', article.read_text())
         before = {p: p.read_bytes() for p in [year, people, article, self.overview]}
         self.assertIn('Beze změn', app.update(source, self.overview, write=True)['status'])
         self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_unregistered_uses_registration_column_independently_of_mcr(self):
+        sexes = app.known_players(app.openpyxl.load_workbook(self.root / 'public/downloads/zizkova-200/prehled-2026-12-20-v2.xlsx'), [], [])
+        book = app.openpyxl.load_workbook(self.source, data_only=True)
+        changed = self.root / 'registration.xlsx'
+        book['ZÁPIS']['G3'], book['ZÁPIS']['G4'] = 'nereg.', ' NEREG '
+        book['ZÁPIS']['F3'], book['ZÁPIS']['F4'] = 'Ne', 'Ne'
+        book.save(changed)
+        pairs, _, _ = app.read_pairs(changed, sexes)
+        self.assertEqual(pairs[0]['unregistered'], [p['name'] for p in pairs[0]['players']])
+        book['ZÁPIS']['G3'], book['ZÁPIS']['G4'] = '12345', None
+        book.save(changed)
+        pairs, _, _ = app.read_pairs(changed, sexes)
+        self.assertEqual(pairs[0]['unregistered'], [])
+        self.assertFalse(pairs[0]['eligible'])
 
     def test_nereg_excludes_qualification_and_unknown_flags_fail(self):
         sexes = app.known_players(app.openpyxl.load_workbook(self.root / 'public/downloads/zizkova-200/prehled-2026-12-20-v2.xlsx'), [], [])

@@ -16,6 +16,6 @@ draft: false
 
 Nejvýše se dostali **Jaroslav Hažva a Blanka Mašková — 2111 kuželek**. Jaroslavův výkon **1085** a Blančiných **1026** vytvořily součet, který už nikdo nepřekonal. Druhé místo patří Jaroslavu Hažvovi s Oldřichem Roubkem za **2052** a třetí Filipu Dejdovi s Tomášem Čožíkem za **2010**.
 
-V mužské kategorii zvítězili **Jaroslav Hažva a Oldřich Roubek**, mezi ženami **Thea Petrů a Veronika Kábrtová** a smíšené dvojice ovládli celkoví vítězové **Jaroslav Hažva a Blanka Mašková**. Níže najdete prvních pět dvojic každé kategorie a potom podrobné výsledky, ve kterých si můžete vybrat celkové pořadí, plné, dorážku nebo jednotlivce.
+V mužské kategorii zvítězili **Jaroslav Hažva a Oldřich Roubek**, mezi ženami **Thea Petrů a Veronika Kábrtová** a smíšené dvojice ovládli celkoví vítězové **Jaroslav Hažva a Blanka Mašková**. Níže najdete prvních pět dvojic každé kategorie a potom podrobné výsledky, ve kterých si můžete vybrat celkové pořadí, plné, dorážku, jednotlivce nebo neregistrované hráče.
 
 **Turnaj se konal za podpory města Tábora.** Děkujeme za podporu a všem účastníkům za letošní Žižkovu 200!

@@ -363,3 +363,6 @@ T-66 (FR-05/FR-07/FR-09), authorized 2026-12-30: publish a new final tournament 
 
 
 T-62/T-66 final correction, authorized 2026-12-31 (FR-05/FR-07/FR-09): supplied eighth workbook updates the completed 2026 edition, overview and both articles while preserving completed status and collapsed source archive. Reuse the existing importer with final-state handling; refresh explicit individual identities and distinct count from checked name/registration corrections. No new layout or dependencies. Existing tournament publication authorization applies.
+
+
+T-66 unregistered tables, authorized 2026-12-31 (FR-05/FR-07/FR-09): add final-article tables for unregistered participants, identified only by explicit nereg/nereg. in source registration-number column. Latest eighth source contains 12 such starts/people in six complete pairs. Add a sixth existing result tab with all-unregistered doubles and individual men/women; retain existing rankings, mobile/keyboard/no-JS behavior and total counts. Continue authorized article publication.

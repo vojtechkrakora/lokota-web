@@ -437,3 +437,6 @@ T-66 (D-03/D-09): optional tournamentReport year on ordinary news selects checke
 
 
 T-62/T-66 final correction, 2026-12-31 (D-03): extend existing local updater to preserve completed=true, omit resultsAsOf, retain final wording and archive all older downloads plus the new source. Reuse existing report transformation for distinct counts and explicit known categories; update final article counts without replacing its editorial prose. Validate both article schemas and report identities before atomic writes. Existing interim behavior remains available.
+
+
+T-66 unregistered tables, 2026-12-31 (D-03/D-09): store checked unregistered names in the existing year identity configuration; existing local XLSX preparation refreshes them from explicit registration markers on complete coded starts. Keep MČR flags independent. Reuse report identity normalization, ranking transformation, static Table component and existing tab enhancement. Include doubles only when both participants are explicitly unregistered; retain each individual start and gender grouping. No dependencies or source-number publication.

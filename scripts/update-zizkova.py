@@ -119,6 +119,7 @@ def read_pairs(source, sexes):
             flags.append(flag)
             players.append(player)
         pair = {'code': code, 'players': players, 'eligible': flags == ['ano', 'ano']}
+        pair['unregistered'] = [name for i, name in zip([row, row + 1], names) if str(sheet.cell(i, 7).value or '').strip().casefold().rstrip('.') == 'nereg']
         sexes_pair = [sexes[identity(p['name'])] for p in players]
         pair['sex'] = sexes_pair[0] if sexes_pair[0] == sexes_pair[1] else 'smíšené'
         for field, column in zip(FIELDS, [30, 31, 32, 33]):
@@ -194,12 +195,13 @@ def overview_bytes(workbook, pairs, sexes, cutoff, pending, completed=False):
     return output.getvalue()
 
 
-def final_article_output(records, men, women):
+def final_article_output(records, men, women, pairs):
     people_path = ROOT / 'src/data/tournament-report-people.json'
     final_path = ROOT / 'src/content/news/2026-12-30-zizkova-200-konecne-vysledky.md'
     require(people_path.exists() and final_path.exists(), 'Chybí závěrečný článek nebo ověřené identity.')
     people = json.loads(people_path.read_text())
     config = next(p for p in people if p['year'] == YEAR)
+    config['unregistered'] = sorted({name for pair in pairs for name in pair['unregistered']})
     for key, names in [('men', men), ('women', women)]:
         config[key] = sorted(set(config[key]) | set(names))
     code = "import {tournamentReport} from './src/lib/tournament-report.ts';import{contentSchemas}from'./src/lib/content-rules.ts';import{z}from'astro/zod';let s='';for await(const c of process.stdin)s+=c;const d=JSON.parse(s);contentSchemas(z.string()).news.parse(d.news);const r=tournamentReport([{id:'celkove',label:'Celkové pořadí',pairs:d.records}],d.people);console.log(JSON.stringify({pairs:r.pairs.length,starts:r.individuals.length,persons:r.persons}));"
@@ -300,7 +302,7 @@ Kvalifikace MČR — **{counts}**. Zahrnuje pouze dvojice s Ano u obou hráčů;
 [Úplné pořadí kategorií a výsledky](/zizkova-200/2026/#vysledky-2026-kategorie) · [Kvalifikace MČR](/zizkova-200/2026/#vysledky-2026-kvalifikace) · [Přehled ke stažení (XLSX)]({paths['prehled']})
 
 Zdroj: dodaný zápis startů k {stamp}. Řazení: celkem, dorážka, menší počet chyb.''')
-    final_output = final_article_output(records, men, women) if completed else {}
+    final_output = final_article_output(records, men, women, pairs) if completed else {}
     # Reuse the site's real schemas before touching any tracked file.
     validation = "import {contentSchemas} from './src/lib/content-rules.ts';import{z}from'astro/zod';let s='';for await(const c of process.stdin)s+=c;const d=JSON.parse(s),v=contentSchemas(z.string());v.tournaments.parse(d.edition);v.news.parse(d.news);"
     subprocess.run(['node', '--input-type=module', '-e', validation], cwd=ROOT, input=json.dumps({'edition': edition, 'news': news}).encode(), check=True)

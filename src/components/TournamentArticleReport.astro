@@ -16,6 +16,7 @@ const tabs = [
  {id:'dorazka',label:'Dvojice · dorážka',tables:[{caption:'Nejlepší dorážka dvojic',rows:pairRows(report.spares)}]},
  {id:'jednotlivci-kategorie',label:'Jednotlivci · kategorie',tables:['Muži','Ženy'].map(label => ({caption:`Jednotlivci — ${label}`,rows:individualRows(report.individuals.filter(p=>p.category===label))}))},
  {id:'jednotlivci',label:'Jednotlivci · celkem',tables:[{caption:'Všechny jednotlivé starty',rows:individualRows(report.individuals)}]},
+ {id:'neregistrovani',label:'Neregistrovaní',tables:[{caption:'Dvojice neregistrovaných — celkové pořadí',rows:pairRows(report.unregistered.pairs)},...['Muži','Ženy'].map(label => ({caption:`Neregistrovaní jednotlivci — ${label.toLocaleLowerCase('cs')}`,rows:individualRows(report.unregistered.individuals.filter(p=>p.category===label))}))]},
 ];
 ---
 <section class="report-top" aria-labelledby="nejlepsi-kategorie"><h2 id="nejlepsi-kategorie">Pět nejlepších dvojic v každé kategorii</h2>
@@ -26,7 +27,7 @@ const tabs = [
 <p class="small">Celkové pořadí vychází z výsledkové listiny. Přehledy plných a dorážky řadíme podle dané disciplíny, při shodě podle celkového výkonu, menšího počtu chyb a původního pořadí. Jednotlivce řadíme podle celku, dorážky a menšího počtu chyb.</p>
 <div data-tabs hidden aria-label="Výběr výsledkového přehledu"></div>
 <div class="report-filter" data-filter hidden><label>Kategorie <select><option value="">Všechny</option><option value="Muži">Muži</option><option value="Ženy">Ženy</option><option value="Smíšené">Smíšené</option></select></label><p data-filter-status role="status" aria-live="polite"></p></div>
-{tabs.map((tab,i) => <details name={`report-${edition.data.year}`} id={`report-${tab.id}`} data-report-panel open={i===0}><summary>{tab.label}</summary>{tab.tables.map(t=><Table {...t} />)}</details>)}
+{tabs.map((tab,i) => <details name={`report-${edition.data.year}`} id={`report-${tab.id}`} data-report-panel open={i===0}><summary>{tab.label}</summary>{tab.id==='neregistrovani' && <p>V původním zápisu má {report.unregistered.persons} účastníků ve sloupci „reg.č.“ výslovně uvedeno „nereg.“. Tvoří {report.unregistered.pairs.length} dvojic. Pořadí dvojic zahrnuje pouze dvojice se dvěma takto označenými hráči; pořadí jednotlivců zachovává každý start.</p>}{tab.tables.map(t=><Table {...t} />)}</details>)}
 <p class="small">Počet {report.persons} různých účastníků počítá opakované starty jednou. Sjednocujeme pořadí jména, diakritiku a ověřené varianty Olda/Oldřich Roubek a Dvořak/Dvořák David. Baloun Jiří a Baloun Jiří st. jsou dva různí lidé. Původní zápis jmen ve výsledcích zachováváme.</p>
 <p><a href={`/zizkova-200/${edition.data.year}/`}>Konečné výsledky, zdroje a přehled ke stažení →</a></p>
 </section>
@@ -51,7 +52,7 @@ document.querySelectorAll<HTMLElement>('[data-report-results]').forEach(root => 
  });
  function activate(i:number) {
   active=i;panels.forEach((p,j)=>{p.hidden=i!==j; buttons[j]!.setAttribute('aria-selected',String(i===j));buttons[j]!.tabIndex=i===j?0:-1;});
-  const mixed=select.querySelector<HTMLOptionElement>('option[value="Smíšené"]')!;mixed.hidden=i>=3;if(i>=3&&select.value==='Smíšené')select.value='';applyFilter();
+  const mixed=select.querySelector<HTMLOptionElement>('option[value="Smíšené"]')!;const individualOnly=panels[i]!.id.startsWith('report-jednotlivci');mixed.hidden=individualOnly;if(individualOnly&&select.value==='Smíšené')select.value='';applyFilter();
  }
  nav.setAttribute('role','tablist');nav.addEventListener('keydown',e=>{
   if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;e.preventDefault();

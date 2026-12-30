@@ -62,3 +62,5 @@ Základní kontrola samotného nástroje při jeho změně:
 Tři cílené kontroly používají již zveřejněné zápisy: opakované spuštění bez změn, přechod 46→48 dvojic a odmítnutí ztráty startů/chybných součtů/neznámých kategorií. Nepouštět je znovu kvůli každým dvěma výsledkům.
 
 Doplňková cílená kontrola při změně interpretace MČR: `.cache/zizkova-python/bin/python scripts/test-zizkova-update.py ImportTests.test_nereg_excludes_qualification_and_unknown_flags_fail`. Ověřuje Ano/Ano, nereg u jednoho i obou hráčů, velikost písmen a odmítnutí neznámé hodnoty.
+
+Závěrečný report neregistrovaných používá pouze výslovné `nereg` / `nereg.` ve sloupci `reg.č.`. Skript toto označení přebírá u dokončených startů do existujícího souboru ověřených identit; příznaky MČR zůstávají samostatné. Do pořadí neregistrovaných dvojic patří dvojice se dvěma takto označenými hráči, mezi jednotlivce každý jejich start.
