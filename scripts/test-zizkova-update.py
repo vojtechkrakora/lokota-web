@@ -27,6 +27,13 @@ class ImportTests(unittest.TestCase):
             target = self.root / 'public/downloads/zizkova-200' / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(REPO / 'public/downloads/zizkova-200' / name, target)
+        # Keep the original interim regression fixtures independent of the current final edition.
+        year_path = self.root / 'src/content/tournaments/2026.md'
+        edition, body = app.load_content(year_path)
+        edition.pop('completed', None)
+        edition['resultsAsOf'] = '2026-12-20'
+        edition['downloads'] = [d for d in edition['downloads'] if d['path'].endswith(('2026-12-20-v2.xlsx', '2026-12-20.xlsx'))]
+        year_path.write_bytes(app.content_bytes(edition, body))
         self.source = self.root / 'public/downloads/zizkova-200/zapis-2026-12-20-v2.xlsx'
         self.overview = self.root / 'overview.xlsx'
         app.ROOT = self.root
@@ -73,6 +80,50 @@ class ImportTests(unittest.TestCase):
         self.assertIn('| 3. | Lidman Linda / Kotal Michael | 1000 + 980 | **1980** |', article)
         self.assertIn('2111 kuželek za dvojici!', article)
         self.assertIn('Beze změn', app.update(self.source, self.overview, write=True)['status'])
+
+    def test_completed_correction_preserves_final_state_and_refreshes_distinct_count(self):
+        import json
+        for name in ['src/content/tournaments/2026.md', 'src/content/news/2026-12-30-zizkova-200-konecne-vysledky.md', 'src/data/tournament-report-people.json']:
+            target = self.root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(REPO / name, target)
+        year = self.root / 'src/content/tournaments/2026.md'
+        edition, body = app.load_content(year)
+        # Replay the previous completed source into today's correction.
+        for kind in ['zapis', 'prehled']:
+            path = f'/downloads/zizkova-200/{kind}-2026-12-29-9e70198d9c.xlsx'
+            target = self.root / 'public' / path.lstrip('/')
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(REPO / 'public' / path.lstrip('/'), target)
+        edition['downloads'] = [d for d in edition['downloads'] if '587ea92535' not in d['path']]
+        old_source = self.root / 'public/downloads/zizkova-200/zapis-2026-12-29-9e70198d9c.xlsx'
+        sexes = app.known_players(app.openpyxl.load_workbook(self.root / 'public/downloads/zizkova-200/prehled-2026-12-29-9e70198d9c.xlsx'), [], [])
+        pairs, _, _ = app.read_pairs(old_source, sexes)
+        edition['results'][0]['pairs'] = app.site_records(pairs)[0]
+        year.write_bytes(app.content_bytes(edition, body))
+        people = self.root / 'src/data/tournament-report-people.json'
+        data = json.loads(people.read_text())
+        data[0]['women'].remove('Křemenová Lenka ml.')
+        people.write_text(json.dumps(data, ensure_ascii=False))
+        article = self.root / 'src/content/news/2026-12-30-zizkova-200-konecne-vysledky.md'
+        article.write_text(article.read_text().replace('181', '180'))
+        source = REPO / 'public/downloads/zizkova-200/zapis-2026-12-29-587ea92535.xlsx'
+        report = app.update(source, self.overview, write=True, men=['Vrabec Milan', 'Šneberger Michal'], women=['Křemenová Lenka ml.', 'Fürbacherova Pavlína', 'Blechová Václava'])
+        final, body = app.load_content(year)
+        self.assertTrue(final['completed'])
+        self.assertNotIn('resultsAsOf', final)
+        self.assertEqual(len([d for d in final['downloads'] if not d.get('archived')]), 1)
+        self.assertTrue(all(d.get('archived') for d in final['downloads'][1:]))
+        self.assertIn('Turnaj je ukončen', body)
+        self.assertNotIn('Pořadí je průběžné', body)
+        self.assertEqual(report['pairs'], 104)
+        self.assertEqual(report['added'], [])
+        self.assertEqual(report['qualification'], {'Smíšené': 17, 'Muži': 8, 'Ženy': 5})
+        self.assertIn('181 různých lidí', article.read_text())
+        self.assertNotIn('180', article.read_text())
+        before = {p: p.read_bytes() for p in [year, people, article, self.overview]}
+        self.assertIn('Beze změn', app.update(source, self.overview, write=True)['status'])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
 
     def test_nereg_excludes_qualification_and_unknown_flags_fail(self):
         sexes = app.known_players(app.openpyxl.load_workbook(self.root / 'public/downloads/zizkova-200/prehled-2026-12-20-v2.xlsx'), [], [])

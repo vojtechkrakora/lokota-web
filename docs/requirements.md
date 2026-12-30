@@ -360,3 +360,6 @@ Owner-requested tournament closure, 2026-12-30 (T-65; FR-07/FR-09; NFR-01–NFR-
 
 
 T-66 (FR-05/FR-07/FR-09), authorized 2026-12-30: publish a new final tournament article with existing tournament artwork, 104 pairs/208 starts/distinct participants audited for name variants, top five pairs per category, then five mobile-friendly result tabs (overall pairs, pair fulls, pair spares, individuals by sex, all individuals). Category tags and optional simple filtering; preserve repeated starts in result tables. Owner confirms Baloun Jiří and Baloun Jiří st. are different people. No player profiles. Publication explicitly requested.
+
+
+T-62/T-66 final correction, authorized 2026-12-31 (FR-05/FR-07/FR-09): supplied eighth workbook updates the completed 2026 edition, overview and both articles while preserving completed status and collapsed source archive. Reuse the existing importer with final-state handling; refresh explicit individual identities and distinct count from checked name/registration corrections. No new layout or dependencies. Existing tournament publication authorization applies.

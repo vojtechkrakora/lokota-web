@@ -2,10 +2,11 @@
 slug: zizkova-200-2026-prubezne-vysledky-19-prosince
 title: 'Žižkova 200 2026: konečné výsledky'
 publicationDate: '2026-12-20'
-summary: 'Turnaj je ukončen: 104 dvojic a 208 startů. Zvítězili Jaroslav Hažva a Blanka Mašková výkonem 2111 kuželek. Zveřejňujeme konečné pořadí
-  kategorií i kvalifikace MČR.'
+summary: 'Konečné výsledky k 29. prosince 2026: 104 dokončených dvojic. Vedoucí dvojice má 2111 kuželek; na webu najdete úplné kategorie i kvalifikaci
+  MČR.'
 draft: false
 ---
+
 
 **2111 kuželek za dvojici!** Blanka Mašková a Jaroslav Hažva se postarali o výborný výkon na letošní Žižkově 200. Jaroslav zapsal **1085**, Blanka přidala **1026**. Dohromady je to výsledek, který si zaslouží pořádný potlesk.
 
@@ -25,9 +26,9 @@ Jejich součet je o **16 kuželek vyšší** než dosavadní nejvyšší výkon 
 
 Všechny pojmenované dvojice mají úplné výkony.
 
-Kvalifikace MČR — **Muži: 11, Ženy: 5, Smíšené: 15**. Zahrnuje pouze dvojice s Ano u obou hráčů; uvedené pořadí není potvrzením postupu.
+Kvalifikace MČR — **Muži: 8, Ženy: 5, Smíšené: 17**. Zahrnuje pouze dvojice s Ano u obou hráčů; uvedené pořadí není potvrzením postupu.
 
-[Úplné pořadí kategorií a výsledky](/zizkova-200/2026/#vysledky-2026-kategorie) · [Kvalifikace MČR](/zizkova-200/2026/#vysledky-2026-kvalifikace) · [Přehled ke stažení (XLSX)](/downloads/zizkova-200/prehled-2026-12-29-9e70198d9c.xlsx)
+[Úplné pořadí kategorií a výsledky](/zizkova-200/2026/#vysledky-2026-kategorie) · [Kvalifikace MČR](/zizkova-200/2026/#vysledky-2026-kvalifikace) · [Přehled ke stažení (XLSX)](/downloads/zizkova-200/prehled-2026-12-29-587ea92535.xlsx)
 
 Zdroj: dodaný zápis startů k 29. prosince 2026. Řazení: celkem, dorážka, menší počet chyb.
 

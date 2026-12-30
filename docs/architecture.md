@@ -434,3 +434,6 @@ T-65 (D-03/D-09), 2026-12-30: add optional completed=false edition state, requir
 
 
 T-66 (D-03/D-09): optional tournamentReport year on ordinary news selects checked completed edition plus local audited identity/sex mapping. Build all rankings statically from stored results, never fetch during render. Canonicalize word order/diacritics plus explicit aliases for editorial person count only; keep original result spellings. Native exclusive details fallback enhanced into accessible keyboard tabs, one bounded scrollable table area, optional category select and no frontend framework. Existing Astro image pipeline reuses tournament artwork. No new dependencies.
+
+
+T-62/T-66 final correction, 2026-12-31 (D-03): extend existing local updater to preserve completed=true, omit resultsAsOf, retain final wording and archive all older downloads plus the new source. Reuse existing report transformation for distinct counts and explicit known categories; update final article counts without replacing its editorial prose. Validate both article schemas and report identities before atomic writes. Existing interim behavior remains available.

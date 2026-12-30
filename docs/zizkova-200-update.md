@@ -51,7 +51,7 @@ Ztráta dříve dokončené dvojice aktualizaci zastaví. Pokud pořadatel výsl
 3. Pokud uživatel požaduje zveřejnění, zkontrolovat rozsah změn a publikovat běžným GitHub/Pages postupem. Zachovat jiné rozpracované změny, zejména nesouvisející části docs/tasks.md. Příkaz sám neprovádí commit, push ani nasazení.
 4. Nechat proběhnout existující CI a po nasazení krátce ověřit počet dvojic a nové hráče na veřejné stránce. U čistě obsahové dávky neopakovat místní plný build, několik viewportů, screenshoty a rozsáhlé browser testy; jsou potřeba až při změně komponent nebo konkrétní zjištěné závadě.
 
-Skript je záměrně omezený na schválenou šablonu a průběžný ročník 2026. Generované části článku a ročníku jsou ohraničené komentáři zizkova-results:start/end; poznámky, které mají přežít příští aktualizaci, psát mimo ně.
+Skript je záměrně omezený na schválenou šablonu ročníku 2026. U ukončeného turnaje zachovává konečný stav, skrytý archiv zápisů a jediný viditelný aktuální přehled. Aktualizuje také počet různých účastníků v závěrečném článku pomocí existujících ověřených identit; opravená jména vyžadují stejné výslovné --man/--woman jako ostatní neznámá jména. Při změně první trojice nebo jejích individuálních výkonů se zápis zastaví kvůli redakční kontrole závěrečného textu. Generované části článku a ročníku jsou ohraničené komentáři zizkova-results:start/end; poznámky, které mají přežít příští aktualizaci, psát mimo ně.
 
 Základní kontrola samotného nástroje při jeho změně:
 
