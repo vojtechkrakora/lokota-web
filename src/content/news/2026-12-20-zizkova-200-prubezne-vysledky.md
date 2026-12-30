@@ -2,10 +2,11 @@
 slug: zizkova-200-2026-prubezne-vysledky-19-prosince
 title: 'Žižkova 200 2026: průběžné výsledky'
 publicationDate: '2026-12-20'
-summary: 'Průběžné výsledky k 22. prosince 2026: 62 dokončených dvojic. Vedoucí dvojice má 2111 kuželek; na webu najdete úplné kategorie i kvalifikaci
+summary: 'Průběžné výsledky k 29. prosince 2026: 104 dokončených dvojic. Vedoucí dvojice má 2111 kuželek; na webu najdete úplné kategorie i kvalifikaci
   MČR.'
 draft: false
 ---
+
 
 
 
@@ -22,17 +23,17 @@ Jejich součet je o **16 kuželek vyšší** než dosavadní nejvyšší výkon 
 | --- | --- | --- | --- |
 | 1. | Hažva Jaroslav / Mašková Blanka | 1085 + 1026 | **2111** |
 | 2. | Hažva Jaroslav / Roubek Oldřich | 1072 + 980 | **2052** |
-| 3. | Lidman Linda / Kotal Michael | 1000 + 980 | **1980** |
+| 3. | Dejda Filip / Čožík Tomáš | 1029 + 981 | **2010** |
 
-**Aktualizace k 22. prosince 2026: 62 dvojic a 124 hráčských startů.** Výsledky jsou průběžné. Opakované starty zůstávají samostatné.
+**Aktualizace k 29. prosince 2026: 104 dvojic a 208 hráčských startů.** Výsledky jsou průběžné. Opakované starty zůstávají samostatné.
 
 Všechny pojmenované dvojice mají úplné výkony.
 
-Kvalifikace MČR — **Muži: 10, Ženy: 2, Smíšené: 11**. Zahrnuje pouze dvojice s Ano u obou hráčů; uvedené pořadí není potvrzením postupu.
+Kvalifikace MČR — **Muži: 11, Ženy: 5, Smíšené: 15**. Zahrnuje pouze dvojice s Ano u obou hráčů; uvedené pořadí není potvrzením postupu.
 
-[Úplné pořadí kategorií a výsledky](/zizkova-200/2026/#vysledky-2026-kategorie) · [Kvalifikace MČR](/zizkova-200/2026/#vysledky-2026-kvalifikace) · [Přehled ke stažení (XLSX)](/downloads/zizkova-200/prehled-2026-12-22-03c737b680.xlsx)
+[Úplné pořadí kategorií a výsledky](/zizkova-200/2026/#vysledky-2026-kategorie) · [Kvalifikace MČR](/zizkova-200/2026/#vysledky-2026-kvalifikace) · [Přehled ke stažení (XLSX)](/downloads/zizkova-200/prehled-2026-12-29-9e70198d9c.xlsx)
 
-Zdroj: dodaný zápis startů k 22. prosince 2026. Řazení: celkem, dorážka, menší počet chyb.
+Zdroj: dodaný zápis startů k 29. prosince 2026. Řazení: celkem, dorážka, menší počet chyb.
 
 <!-- zizkova-results:end -->
 

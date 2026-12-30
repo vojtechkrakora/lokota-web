@@ -1159,3 +1159,9 @@ Pinned Node 24.22.2 content validation passed: 21 articles, 22 editions, 4 club 
 
 
 **T-62 aktualizace 2026-12-22:** Zapis-zizkovka-2026 (6).xlsx; SHA-256 03c737b6801627319902dd7a0a04d2c60ec907f699ca095d9b40492683039cdf; 62 dvojic/124 startů; nové žádné; změněné D32, D10; neúplné 0. Součty, uložený přehled a schémata ověřeny; lokální příprava, publikace následuje samostatně. Zpracováno 2026-12-27; datum výsledků zůstává 22. prosince dle posledních startů ve zdroji. Všechny výkony a celkové/kategoriální pořadí zachovány; Vrbová/Pejšová a Dvořáková/Vaněk již nemají oba příznak Ano pro MČR. Kvalifikace nyní 10 mužských, 2 ženské, 11 smíšených dvojic. Zveřejnění dle dosavadní autorizace.
+
+
+**T-62 source compatibility, 2026-12-30:** owner confirmed nereg means no MČR qualification and latest Ano overrides earlier Ne for the two corrected pairs. Extend the existing flag allowlist and verify eligibility/unknown-value rejection with a focused real-workbook parser test before importing the seventh source; keep original source immutable. Categories: 42 verified in archive, remaining 35 explicitly confirmed by owner. Existing publication authorization applies.
+
+
+**T-62 aktualizace 2026-12-29:** Zapis-zizkovka-2026 (7).xlsx; SHA-256 9e70198d9c4805d558e5ec537e8ae16cdf36f53313d256aa973723b4cf0da877; 104 dvojic/208 startů; nové D100, D101, D102, D103, D104, D63, D64, D65, D66, D67, D68, D69, D70, D71, D72, D73, D74, D75, D76, D77, D78, D79, D80, D81, D82, D83, D84, D85, D86, D87, D88, D89, D90, D91, D92, D93, D94, D95, D96, D97, D98, D99; změněné D10, D32; neúplné 0. Součty, uložený přehled a schémata ověřeny; lokální příprava, publikace následuje samostatně. Cílená parserová kontrola nereg/Ano i odmítnutí neznámé hodnoty prošla (1 test, 4.8 s); skutečný import ověřil součty, uložený Excel i obsahová schémata. 104 dvojic/208 startů; nová třetí dvojice Dejda/Čožík 2010. Všechny původní hráčské údaje/výkony zachovány, originál publikován beze změny.

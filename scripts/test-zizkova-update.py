@@ -74,6 +74,20 @@ class ImportTests(unittest.TestCase):
         self.assertIn('2111 kuželek za dvojici!', article)
         self.assertIn('Beze změn', app.update(self.source, self.overview, write=True)['status'])
 
+    def test_nereg_excludes_qualification_and_unknown_flags_fail(self):
+        sexes = app.known_players(app.openpyxl.load_workbook(self.root / 'public/downloads/zizkova-200/prehled-2026-12-20-v2.xlsx'), [], [])
+        book = app.openpyxl.load_workbook(self.source, data_only=True)
+        changed = self.root / 'flags.xlsx'
+        for flags, eligible in [(('Ano', 'Ano'), True), (('nereg', 'Ano'), False), (('Ano', ' NEREG '), False), (('nereg', 'nereg'), False)]:
+            book['ZÁPIS']['F3'], book['ZÁPIS']['F4'] = flags
+            book.save(changed)
+            pairs, _, _ = app.read_pairs(changed, sexes)
+            self.assertEqual(pairs[0]['eligible'], eligible)
+        book['ZÁPIS']['F3'] = 'nejasné'
+        book.save(changed)
+        with self.assertRaisesRegex(ValueError, 'Nejasný údaj MČR'):
+            app.read_pairs(changed, sexes)
+
     def test_reject_loss_bad_sums_and_unknown_category(self):
         year = self.root / 'src/content/tournaments/2026.md'
         before = year.read_bytes()

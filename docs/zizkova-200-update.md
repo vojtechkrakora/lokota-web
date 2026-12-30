@@ -30,6 +30,8 @@ Skript:
 
 Výstupní přehled je standardně Downloads/Prehledove_poradi_Zizkovka_2026.xlsx. Jiný cíl lze zadat přes `--overview "vysledky.xlsx"`; pokud dosud neexistuje, šablona i známé kategorie se načtou z posledního zveřejněného přehledu v repozitáři.
 
+Hodnota MČR `nereg` znamená stejně jako `Ne` vynechání z kvalifikace; původní zápis se nemění. Do kvalifikace patří pouze dvojice s `Ano` u obou hráčů.
+
 ## Nová jména a opravy
 
 Kategorie jednotlivců se přebírají z dosavadního přehledu. Pořadí slov a velikost písmen nehrají roli. U skutečně neznámých jmen skript vypíše všechny chybějící kategorie a zastaví se. Je nutné je výslovně doplnit, například:
@@ -58,3 +60,5 @@ Základní kontrola samotného nástroje při jeho změně:
 ```
 
 Tři cílené kontroly používají již zveřejněné zápisy: opakované spuštění bez změn, přechod 46→48 dvojic a odmítnutí ztráty startů/chybných součtů/neznámých kategorií. Nepouštět je znovu kvůli každým dvěma výsledkům.
+
+Doplňková cílená kontrola při změně interpretace MČR: `.cache/zizkova-python/bin/python scripts/test-zizkova-update.py ImportTests.test_nereg_excludes_qualification_and_unknown_flags_fail`. Ověřuje Ano/Ano, nereg u jednoho i obou hráčů, velikost písmen a odmítnutí neznámé hodnoty.

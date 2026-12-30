@@ -115,7 +115,7 @@ def read_pairs(source, sexes):
             require(stamp.year == YEAR and stamp <= datetime.now(ZoneInfo('Europe/Prague')).date(), f'Neplatné datum startu: {name}, {stamp}.')
             dates.append(stamp)
             flag = str(sheet.cell(i, 6).value or '').strip().casefold()
-            require(flag in ('ano', 'ne', ''), f'Nejasný údaj MČR: {name}.')
+            require(flag in ('ano', 'ne', 'nereg', ''), f'Nejasný údaj MČR: {name}.')
             flags.append(flag)
             players.append(player)
         pair = {'code': code, 'players': players, 'eligible': flags == ['ano', 'ano']}
