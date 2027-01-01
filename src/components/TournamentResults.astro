@@ -1,4 +1,5 @@
 ---
+import { tournamentCategoryLabel } from '../lib/tournament-overview.ts';
 import type { TournamentResults } from '../lib/tournament-results.ts';
 interface Props { year: number; groups: TournamentResults; showCategoryStandings?: boolean; interim?: boolean; }
 const { year, groups, showCategoryStandings = false, interim = false } = Astro.props;
@@ -61,7 +62,7 @@ const hasQualification = qualification.some(g => g.rows.length);
     <ol class="tournament-pairs" role="list">
       {group.pairs.map((pair, pairIndex) => <li id={`${prefix}-${group.id}-pair-${pairIndex}`} class="tournament-pair" data-result-pair data-player-search={JSON.stringify(pair.players.map(p => `${p.name} ${p.club}`))}>
         <header class="tournament-pair-heading">
-          <p class="tournament-position"><strong>{pair.position}.</strong> {group.rankingConfirmed === false ? 'záznam ve zdroji' : 'místo'}{pair.category && <span>{pair.category.label} · {pair.category.position}. v kategorii</span>}</p>
+          <p class="tournament-position"><strong>{pair.position}.</strong> {group.rankingConfirmed === false ? 'záznam ve zdroji' : 'místo'}{pair.category && <span>{tournamentCategoryLabel(pair.category.label)} · {pair.category.position}. v kategorii</span>}</p>
           <p class="tournament-pair-total"><span>Dvojice celkem</span><strong>{pair.total}</strong></p>
         </header>
         <div class="tournament-players">

@@ -1,7 +1,7 @@
 import { z } from 'astro/zod';
 import { calendarDate } from './sports.ts';
 import { pragueClock } from './dates.ts';
-import { tournamentResults } from './tournament-results.ts';
+import { tournamentResults, winnerSupplement } from './tournament-results.ts';
 
 const text = z.string().trim().min(1);
 const alt = z.string().trim().min(3, 'Describe the image meaningfully');
@@ -16,11 +16,23 @@ export function contentSchemas<T extends z.ZodType>(image: T, today = pragueCloc
       notHeldReason: text.optional(),
       resultsAsOf: calendarDate.optional(), completed: z.boolean().default(false), supportedByTown: z.boolean().default(false),
       results: tournamentResults.default([]),
+      winnerSupplements: z.array(winnerSupplement).default([]), winnerNote: text.optional(),
       gallery: z.array(picture).default([]), downloads: z.array(z.object({ label: text, path: z.string().regex(/^\/downloads\/(?:[a-zA-Z0-9_/-]|%20)+\.(pdf|csv|xls|xlsx)$/), archived: z.boolean().default(false) }).strict()).default([]),
     }).strict().refine(d => !d.resultsAsOf || d.resultsAsOf <= today && d.results.length > 0, { message: 'Interim results require a nonfuture cutoff and results', path: ['resultsAsOf'] }).refine(d => !d.endDate || !!d.startDate && d.startDate <= d.endDate, { message: 'Date range requires startDate <= endDate', path: ['endDate'] })
       .refine(d => !d.archived || !d.isCurrent, { message: 'An archived edition cannot be current', path: ['isCurrent'] })
       .refine(d => !d.completed || !d.resultsAsOf && d.results.length > 0 && !!d.endDate && d.endDate <= today, { message: 'Completed editions require results, a past end date and no interim cutoff', path: ['completed'] })
-      .refine(d => !d.notHeldReason || d.archived && d.results.length === 0 && !d.startDate && !d.endDate, { message: 'A non-held edition must be archived, without results or event dates', path: ['notHeldReason'] }),
+      .refine(d => !d.notHeldReason || d.archived && d.results.length === 0 && !d.startDate && !d.endDate, { message: 'A non-held edition must be archived, without results or event dates', path: ['notHeldReason'] })
+      .superRefine((d, ctx) => {
+        const seen = new Set<string>();
+        d.winnerSupplements.forEach((winner, i) => {
+          const group = d.results.find(group => group.id === winner.groupId && group.rankingConfirmed !== false);
+          const matches = group?.pairs.filter(pair => pair.position === winner.position && pair.players.every((player, index) => player.name === winner.players[index]));
+          if (matches?.length !== 1) ctx.addIssue({ code: 'custom', message: 'Supplement must identify exactly one confirmed pair by group, position and both source names', path: ['winnerSupplements', i] });
+          const key = JSON.stringify([winner.label, winner.groupId, winner.position, winner.players]);
+          if (seen.has(key)) ctx.addIssue({ code: 'custom', message: 'Duplicate winner supplement', path: ['winnerSupplements', i] });
+          seen.add(key);
+        });
+      }),
     club: z.object({ page: z.enum(['klub', 'historie', 'kontakt', 'herna']), title: text, summary: text, gallery: z.array(picture).default([]) }).strict(),
   };
 }

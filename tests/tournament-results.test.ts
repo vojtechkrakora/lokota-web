@@ -156,7 +156,7 @@ test('spreadsheet archive keeps checked editions, incomplete entries and source 
   const partial = editions.find(e => e.data.year === 2008)!;
   assert.match(partial.body, /Bervida Luboš/);
   assert.equal(partial.data.results[0]!.rankingConfirmed, true);
-  assert.deepEqual(tournamentWinners(partial.data.results,true).map(w=>[w.label,w.pair.total]), [['Celkové pořadí dvojic',1896],['Ženy',1728],['Smíšené',1710],['Amatéři',1636]]);
+  assert.deepEqual(tournamentWinners(partial.data.results,true).map(w=>[w.label,w.pair.total]), [['Celkové pořadí dvojic',1896],['Ženy',1728],['Smíšené',1710],['Neregistrovaní',1636]]);
   assert.equal(partial.data.results.flatMap(g => g.pairs).some(p => p.players.some(pl => pl.name === 'Bervida Luboš')), false);
   assert.match(editions.find(e => e.data.year === 2011)!.body, /95\. \| Krčmová Iva/);
   const sourceErrors = editions.flatMap(e => e.data.results.flatMap(g => g.pairs)).filter(p => p.sourceArithmeticNote);
@@ -265,8 +265,62 @@ test('winner categories have one stable display order across editions, group ord
   const rows = ['Nová kategorie', 'Smíšené', 'Ženy', 'Neregistrovaní', 'Amatéři', 'Muži', 'Další kategorie', 'Muži'].map((label,i) => ({...validPair, position:i+1, category:{label,position:1}}));
   const groups = [{...group,pairs:rows}];
   const result = tournamentWinners(groups);
-  assert.deepEqual(result.map(w=>w.label), ['Muži','Muži','Ženy','Smíšené','Amatéři','Neregistrovaní','Nová kategorie','Další kategorie']);
+  assert.deepEqual(result.map(w=>w.label), ['Muži','Muži','Ženy','Smíšené','Neregistrovaní','Neregistrovaní','Nová kategorie','Další kategorie']);
   assert.deepEqual(result.filter(w=>w.label==='Muži').map(w=>w.pair),[rows[5],rows[7]]);
   const separate = ['Smíšené','Ženy','Muži'].map((label,i)=>({...group,id:`category-${i}`,label,pairs:[validPair]}));
   assert.deepEqual(tournamentWinners(separate,true).map(w=>w.label), ['Muži','Ženy','Smíšené']);
+});
+
+
+test('reviewed bests complete all played years while leaving unsupported registration unknown', () => {
+  const editions = validateContent().tournaments;
+  const played = editions.filter(e => e.data.results.length > 0);
+  assert.equal(played.length, 21);
+  let supplements = 0;
+  for (const { data } of played) {
+    const before = structuredClone(data.results);
+    const winners = tournamentWinners(data.results, true, data.winnerSupplements);
+    for (const label of ['Muži', 'Ženy', 'Smíšené']) assert.equal(winners.filter(w => w.label === label).length, 1, `${data.year}: ${label}`);
+    assert.ok(!winners.some(w => w.label === 'Amatéři'));
+    assert.ok(winners.every(w => data.results.some(g => g.pairs.includes(w.pair))));
+    const unregistered = winners.filter(w => w.label === 'Neregistrovaní');
+    assert.equal(unregistered.length, [2005,2006,2007,2008,2011,2017,2024,2025,2026].includes(data.year) ? 1 : 0, String(data.year));
+    assert.equal(Boolean(data.winnerNote), unregistered.length === 0);
+    assert.deepEqual(data.results, before);
+    supplements += data.winnerSupplements.length;
+  }
+  assert.equal(supplements, 22);
+  const awards = (year: number) => {
+    const { data } = editions.find(e => e.data.year === year)!;
+    return tournamentWinners(data.results, true, data.winnerSupplements);
+  };
+  assert.deepEqual(awards(2006).map(w => [w.label, w.pair.total]), [['Celkové pořadí dvojic',1877],['Muži',1877],['Ženy',1712],['Smíšené',1704],['Neregistrovaní',1559]]);
+  assert.equal(awards(2007).find(w => w.label === 'Ženy')!.pair.total, 1679);
+  assert.equal(awards(2005).find(w => w.label === 'Neregistrovaní')!.pair.total, 1443);
+  assert.equal(awards(2024).find(w => w.label === 'Neregistrovaní')!.pair.total, 1826);
+  const current = awards(2026);
+  const unregistered = current.find(w => w.label === 'Neregistrovaní')!;
+  assert.equal(unregistered.pair.total, 1924);
+  assert.equal(unregistered.pair.category?.label, 'Muži', 'Registration award overlaps original gender category');
+  assert.ok(unregistered.evidence);
+  assert.equal(current.find(w => w.label === 'Smíšené')!.evidence, undefined);
+  assert.deepEqual(awards(2021), []);
+});
+
+test('reviewed winner references reject missing, ambiguous, unconfirmed and renamed pairs and preserve ties', () => {
+  const schema = contentSchemas(z.string()).tournaments;
+  const supplement = { label: 'Muži', groupId: group.id, position: 1, players: pair.players.map(p => p.name), evidence: 'Checked source evidence.' };
+  const edition = { year: 2000, description: 'Checked archive.', archived: true, results: [group], winnerSupplements: [supplement] };
+  assert.equal(schema.safeParse(edition).success, true);
+  for (const change of [{ groupId: 'absent' }, { position: 2 }, { players: ['Changed name', pair.players[1]!.name] }, { evidence: '' }, { label: 'Amatéři' }]) {
+    assert.equal(schema.safeParse({ ...edition, winnerSupplements: [{ ...supplement, ...change }] }).success, false, JSON.stringify(change));
+  }
+  assert.equal(schema.safeParse({ ...edition, results: [{ ...group, rankingConfirmed: false }] }).success, false);
+  assert.equal(schema.safeParse({ ...edition, results: [{ ...group, pairs: [pair, pair] }] }).success, false);
+  assert.equal(schema.safeParse({ ...edition, winnerSupplements: [supplement, supplement] }).success, false);
+  const parsed = schema.parse({ ...edition, results: [{ ...group, pairs: [pair, { ...pair, position: 2 }] }], winnerSupplements: [supplement, { ...supplement, position: 2 }] });
+  const winners = tournamentWinners(parsed.results, true, parsed.winnerSupplements);
+  assert.equal(winners.filter(w => w.label === 'Muži').length, 2);
+  assert.ok(winners.filter(w => w.label === 'Muži').every(w => w.evidence === supplement.evidence));
+  assert.throws(() => tournamentWinners([], true, parsed.winnerSupplements), /Invalid tournament/);
 });

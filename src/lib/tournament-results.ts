@@ -33,3 +33,12 @@ export const tournamentResults = z.array(z.object({
   pairs: z.array(pair).min(1),
 }).strict()).refine(groups => new Set(groups.map(g => g.id)).size === groups.length, 'Result group IDs must be unique');
 export type TournamentResults = z.infer<typeof tournamentResults>;
+
+export const winnerSupplement = z.object({
+  label: z.enum(['Muži', 'Ženy', 'Smíšené', 'Neregistrovaní']),
+  groupId: text,
+  position: z.number().int().positive(),
+  players: z.tuple([text, text]),
+  evidence: text,
+}).strict();
+export type WinnerSupplement = z.infer<typeof winnerSupplement>;
