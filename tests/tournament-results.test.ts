@@ -90,9 +90,9 @@ test('latest results remain available before the current tournament and support 
 test('winner panels use official category or group first places and preserve ties without reranking', () => {
   const editions = validateContent().tournaments;
   const results = (year: number) => editions.find(entry => entry.data.year === year)!.data.results;
-  assert.deepEqual(tournamentWinners(results(2025)).map(({ label, pair }) => [label, pair.total]), [['Muži', 2095], ['Smíšené', 2031], ['Ženy', 1845]]);
+  assert.deepEqual(tournamentWinners(results(2025)).map(({ label, pair }) => [label, pair.total]), [['Muži', 2095], ['Ženy', 1845], ['Smíšené', 2031]]);
   assert.deepEqual(tournamentWinners(results(2023)).map(winner => winner.label), ['Muži', 'Ženy', 'Smíšené']);
-  assert.deepEqual(tournamentWinners(results(2022)).map(w => [w.label, w.pair.total]), [['Smíšené', 2023], ['Muži', 1993], ['Ženy', 1817]]);
+  assert.deepEqual(tournamentWinners(results(2022)).map(w => [w.label, w.pair.total]), [['Muži', 1993], ['Ženy', 1817], ['Smíšené', 2023]]);
   const valid = tournamentResults.parse([group])[0]!;
   const first = valid.pairs[0]!;
   const tied = { ...first, note: 'Shared first place in source.' };
@@ -168,7 +168,7 @@ test('complete honours include overall and category awards independently without
   const results = (year: number) => editions.find(e => e.data.year === year)!.data.results;
   const awards = tournamentWinners(results(2025), true);
   assert.deepEqual(awards.map(w => [w.label, w.pair.total]), [
-    ['Celkové pořadí dvojic', 2095], ['Muži', 2095], ['Smíšené', 2031], ['Ženy', 1845],
+    ['Celkové pořadí dvojic', 2095], ['Muži', 2095], ['Ženy', 1845], ['Smíšené', 2031],
   ]);
   assert.equal(awards[0]!.pair, awards[1]!.pair, 'Same pair retains both distinct source awards');
   assert.deepEqual(tournamentWinners(results(2023), true).map(w => w.label), ['Muži', 'Ženy', 'Smíšené']);
@@ -239,4 +239,30 @@ test('completed results retain all starts, category and qualification ranks and 
   assert.equal(schema.safeParse({ ...current.data, completed: false, resultsAsOf: '2026-12-31' }).success, false);
   assert.equal(current.data.downloads.filter(d => !d.archived).length, 1);
   assert.ok(current.data.downloads.filter(d => d.archived).length > 0);
+});
+
+
+test('winner categories have one stable display order across editions, group order and source ties', () => {
+  const validPair = tournamentResults.parse([group])[0]!.pairs[0]!;
+  const labels = ['Muži', 'Ženy', 'Smíšené', 'Amatéři', 'Neregistrovaní'];
+  const editions = validateContent().tournaments;
+  for (const edition of editions) {
+    const groups = edition.data.results;
+    const before = structuredClone(groups);
+    for (const includeOverall of [false, true]) {
+      const winners = tournamentWinners(groups, includeOverall);
+      const ranks = winners.map(w => labels.includes(w.label) ? labels.indexOf(w.label) + 1 : 0);
+      assert.deepEqual(ranks, ranks.toSorted((a,b) => a-b), String(edition.data.year));
+      assert.ok(winners.every(w => groups.some(g => g.pairs.includes(w.pair))));
+      assert.ok(winners.every(w => !('order' in w)));
+    }
+    assert.deepEqual(groups, before);
+  }
+  const rows = ['Nová kategorie', 'Smíšené', 'Ženy', 'Neregistrovaní', 'Amatéři', 'Muži', 'Další kategorie', 'Muži'].map((label,i) => ({...validPair, position:i+1, category:{label,position:1}}));
+  const groups = [{...group,pairs:rows}];
+  const result = tournamentWinners(groups);
+  assert.deepEqual(result.map(w=>w.label), ['Muži','Muži','Ženy','Smíšené','Amatéři','Neregistrovaní','Nová kategorie','Další kategorie']);
+  assert.deepEqual(result.filter(w=>w.label==='Muži').map(w=>w.pair),[rows[5],rows[7]]);
+  const separate = ['Smíšené','Ženy','Muži'].map((label,i)=>({...group,id:`category-${i}`,label,pairs:[validPair]}));
+  assert.deepEqual(tournamentWinners(separate,true).map(w=>w.label), ['Muži','Ženy','Smíšené']);
 });

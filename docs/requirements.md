@@ -366,3 +366,6 @@ T-62/T-66 final correction, authorized 2026-12-31 (FR-05/FR-07/FR-09): supplied 
 
 
 T-66 unregistered tables, authorized 2026-12-31 (FR-05/FR-07/FR-09): add final-article tables for unregistered participants, identified only by explicit nereg/nereg. in source registration-number column. Latest eighth source contains 12 such starts/people in six complete pairs. Add a sixth existing result tab with all-unregistered doubles and individual men/women; retain existing rankings, mobile/keyboard/no-JS behavior and total counts. Continue authorized article publication.
+
+
+T-68 winner category order, authorized 2027-01-01 (FR-07/FR-09): use consistent display order for winner awards on every tournament page and the all-years honours overview: overall award when present, then Muži, Ženy, Smíšené, Amatéři, Neregistrovaní. Omit missing categories, retain all source winners/ties/results and existing selection of awards; unknown future categories follow known ones in stable source order. Continue existing tournament publication authorization.
