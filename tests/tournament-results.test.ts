@@ -166,6 +166,10 @@ test('spreadsheet archive keeps checked editions, incomplete entries and source 
 test('complete honours include overall and category awards independently without inferring missing winners', () => {
   const editions = validateContent().tournaments;
   const results = (year: number) => editions.find(e => e.data.year === year)!.data.results;
+  const oldAwards = tournamentWinners(results(2006), true);
+  assert.deepEqual(oldAwards.map(w=>[w.label,w.pair.total]), [['Celkové pořadí dvojic',1877],['Ženy',1712],['Neregistrovaní',1559]]);
+  assert.deepEqual(oldAwards[0]!.pair.players.map(p=>p.name), ['Dvořák Jiří','Petrů Pavel']);
+  assert.ok(!oldAwards.some(w=>w.label==='Muži'), 'Do not infer a separate male category from overall winners');
   const awards = tournamentWinners(results(2025), true);
   assert.deepEqual(awards.map(w => [w.label, w.pair.total]), [
     ['Celkové pořadí dvojic', 2095], ['Muži', 2095], ['Ženy', 1845], ['Smíšené', 2031],

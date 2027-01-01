@@ -443,3 +443,6 @@ T-66 unregistered tables, 2026-12-31 (D-03/D-09): store checked unregistered nam
 
 
 T-68 (D-03/D-09), 2027-01-01: sort awards centrally inside tournamentWinners after the existing source-based selection. Category-named group winners share category priority; actual overall group awards precede categories. Use stable non-mutating sorting and strip internal ordering metadata before returning the existing award shape. Both sidebar and full-history components already consume this function; no markup, content or dependencies need changes.
+
+
+T-69 (D-03/D-09), 2027-01-01: TournamentWinners must call existing tournamentWinners(results, true), matching TournamentHistoryWinners. Existing helper default suppressed overall awards in groups with category winners. Preserve helper selection/sorting semantics for other callers, unchanged source results, and source-confirmed labels. No new layout or dependencies.

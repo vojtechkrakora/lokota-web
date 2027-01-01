@@ -369,3 +369,6 @@ T-66 unregistered tables, authorized 2026-12-31 (FR-05/FR-07/FR-09): add final-a
 
 
 T-68 winner category order, authorized 2027-01-01 (FR-07/FR-09): use consistent display order for winner awards on every tournament page and the all-years honours overview: overall award when present, then Muži, Ženy, Smíšené, Amatéři, Neregistrovaní. Omit missing categories, retain all source winners/ties/results and existing selection of awards; unknown future categories follow known ones in stable source order. Continue existing tournament publication authorization.
+
+
+T-69 overall winner visibility, authorized 2027-01-01 (FR-07/FR-09): owner reports 2006 men/overall winning pair missing from Vítězné dvojice panel. Show confirmed overall winners alongside category winners on every sidebar, consistent with full honours archive and T-68 ordering. Do not invent a separate male category where source supplies only overall standings. Preserve distinct overall/category awards even when earned by one pair.

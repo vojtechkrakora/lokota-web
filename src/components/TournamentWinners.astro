@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { tournamentWinners } from '../lib/tournament-overview.ts';
 interface Props { entry: CollectionEntry<'tournaments'>; }
 const { entry } = Astro.props;
-const winners = tournamentWinners(entry.data.results);
+const winners = tournamentWinners(entry.data.results, true);
 ---
 {winners.length > 0 && <section class="tournament-honours" aria-labelledby={`vitezove-${entry.data.year}`}>
   <header><p class="eyebrow">{entry.data.resultsAsOf ? 'Průběžně nejlepší dvojice' : 'Vítězné dvojice'} · {entry.data.year}</p><h2 id={`vitezove-${entry.data.year}`}>{entry.data.resultsAsOf ? 'Průběžně vedou.' : 'Patří jim potlesk.'}</h2></header>
