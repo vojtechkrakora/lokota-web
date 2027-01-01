@@ -139,7 +139,7 @@ test('original arithmetic discrepancies require a separate explicit source expla
 
 test('spreadsheet archive keeps checked editions, incomplete entries and source conflicts distinct', () => {
   const editions = validateContent().tournaments;
-  const expected = [[2004,39],[2005,53],[2006,55],[2007,59],[2008,52],[2009,65],[2010,82],[2011,94],[2012,78],[2013,100],[2014,91],[2015,70],[2016,76],[2017,64],[2018,62],[2019,57],[2024,75]];
+  const expected = [[2004,39],[2005,53],[2006,55],[2007,59],[2008,69],[2009,65],[2010,82],[2011,94],[2012,78],[2013,100],[2014,91],[2015,70],[2016,76],[2017,64],[2018,62],[2019,57],[2024,75]];
   for (const [year,count] of expected) {
     const entry = editions.find(e => e.data.year === year)!;
     assert.equal(entry.data.archived, true);
@@ -155,8 +155,8 @@ test('spreadsheet archive keeps checked editions, incomplete entries and source 
   assert.equal(latestResultsEdition(editions)?.data.year, 2026);
   const partial = editions.find(e => e.data.year === 2008)!;
   assert.match(partial.body, /Bervida Luboš/);
-  assert.equal(partial.data.results[0]!.rankingConfirmed, false);
-  assert.deepEqual(tournamentWinners(partial.data.results), []);
+  assert.equal(partial.data.results[0]!.rankingConfirmed, true);
+  assert.deepEqual(tournamentWinners(partial.data.results,true).map(w=>[w.label,w.pair.total]), [['Celkové pořadí dvojic',1896],['Ženy',1728],['Smíšené',1710],['Amatéři',1636]]);
   assert.equal(partial.data.results.flatMap(g => g.pairs).some(p => p.players.some(pl => pl.name === 'Bervida Luboš')), false);
   assert.match(editions.find(e => e.data.year === 2011)!.body, /95\. \| Krčmová Iva/);
   const sourceErrors = editions.flatMap(e => e.data.results.flatMap(g => g.pairs)).filter(p => p.sourceArithmeticNote);
@@ -172,7 +172,7 @@ test('complete honours include overall and category awards independently without
   ]);
   assert.equal(awards[0]!.pair, awards[1]!.pair, 'Same pair retains both distinct source awards');
   assert.deepEqual(tournamentWinners(results(2023), true).map(w => w.label), ['Muži', 'Ženy', 'Smíšené']);
-  for (const year of [2008, 2021]) assert.deepEqual(tournamentWinners(results(year), true), []);
+  for (const year of [2021]) assert.deepEqual(tournamentWinners(results(year), true), []);
   const tied = tournamentResults.parse([{ ...group, pairs: [
     { ...pair, category: { label: 'Muži', position: 1 } },
     { ...pair, category: { label: 'Muži', position: 1 }, note: 'Shared source first place.' },
